@@ -87,14 +87,24 @@ audio.onerror=function(){
   else fail('No se ha podido cargar. Toca para reintentar.');
 };
 
-if(!card){$('cat').textContent='Escanea el QR de una carta';btn.hidden=true;$('time').hidden=true}
-else{
-  var c=CATS[card.c];$('cat').textContent=c[0];
+function unknown(){$('cat').textContent='Escanea el QR de una carta';btn.hidden=true;$('time').hidden=true}
+function init(){
+var c=CATS[card.c];$('cat').textContent=c[0];
   document.body.style.setProperty('--bg',c[1]);document.body.style.setProperty('--ink',c[2]);
   limit=card.l||0;show();
   if('mediaSession' in navigator&&window.MediaMetadata)navigator.mediaSession.metadata=new MediaMetadata({title:'Carta',artist:c[0]});
   if(card.d){$('credit').textContent='Audio: Deezer';loadSong()}
   else if(card.t){$('credit').textContent='Voz del teléfono';ready()}
-  else{$('credit').textContent='Voz: elevenlabs.io';loadSong()}
+  else{$('credit').textContent=card.v||'Voz: elevenlabs.io';loadSong()}
+}
+if(card)init();
+else if(!code)unknown();
+else{
+  // The phone may hold an older copy of the list, so ask for a fresh one before giving up.
+  var fresh=document.createElement('script');
+  fresh.src='cartas.js?'+Date.now();
+  fresh.onload=function(){card=CARTAS[code];if(card)init();else unknown()};
+  fresh.onerror=unknown;
+  document.head.appendChild(fresh);
 }
 </script></body></html>
