@@ -15,14 +15,15 @@ svg{width:46%;height:46%}
 #time{font-size:clamp(30px,9vw,46px);font-weight:600;font-variant-numeric:tabular-nums;margin:0}
 #msg{margin:8px 0 0;min-height:3em;font-size:18px;line-height:1.5}
 small{font-size:14px}
-[hidden]{display:none}
+#reload{width:auto;aspect-ratio:auto;border-radius:999px;padding:16px 36px;font:700 20px system-ui,-apple-system,Roboto,sans-serif}
+[hidden],#reload[hidden]{display:none}
 </style></head><body><main>
 <h1 id="cat">Carta</h1>
 <button id="play" type="button" aria-label="Escuchar" disabled><svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path id="ico" d="M7 3v18l14-9z"/></svg></button>
-<div><p id="time">0:00</p><p id="msg" role="status"></p></div>
+<div><p id="time">0:00</p><p id="msg" role="status"></p><button id="reload" type="button" hidden>Recargar</button></div>
 <small id="credit"></small>
 </main>
-<script src="cartas.js"></script>
+<script src="cartas.js?v=3620f8a8"></script>
 <script>
 // Each QR opens this page with a card code: ?k7wq
 var CATS={MI:['Música internacional','#2f6fed','#fff'],ME:['Música en español','#d62f2f','#fff'],BS:['Bandas sonoras','#ffd23f','#1b1722'],PE:['Películas','#1b8a4b','#fff'],HH:['Hechos históricos','#6b7280','#fff'],IN:['Inventos y cultura pop','#ff8a1f','#1b1722']};
@@ -87,7 +88,12 @@ audio.onerror=function(){
   else fail('No se ha podido cargar. Toca para reintentar.');
 };
 
-function unknown(){$('cat').textContent='Escanea el QR de una carta';btn.hidden=true;$('time').hidden=true}
+function unknown(){
+  btn.hidden=$('time').hidden=true;
+  $('cat').textContent=code?'No encuentro esta carta':'Escanea el QR de una carta';
+  if(code){$('msg').textContent='Comprueba la conexión y recarga la página.';$('reload').hidden=false}
+}
+$('reload').onclick=function(){location.replace('?'+code+'&'+Date.now())};
 function init(){
 var c=CATS[card.c];$('cat').textContent=c[0];
   document.body.style.setProperty('--bg',c[1]);document.body.style.setProperty('--ink',c[2]);
