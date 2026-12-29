@@ -23,7 +23,7 @@ small{font-size:14px}
 <div><p id="time">0:00</p><p id="msg" role="status"></p><button id="reload" type="button" hidden>Recargar</button></div>
 <small id="credit"></small>
 </main>
-<script src="cartas.js?v=262316e2"></script>
+<script src="cartas.js?v=4481c44d"></script>
 <script>
 // Each QR opens this page with a card code: ?k7wq
 var CATS={MI:['Música internacional','#2f6fed','#fff'],ME:['Música en español','#d62f2f','#fff'],BS:['Bandas sonoras','#ffd23f','#1b1722'],PE:['Películas','#1b8a4b','#fff'],HH:['Hechos históricos','#6b7280','#fff'],IN:['Inventos y cultura pop','#ff8a1f','#1b1722'],DE:['Deportes','#14b8b8','#1b1722'],SE:['Series de televisión','#7b3fb5','#fff'],AN:['Anuncios de televisión','#f06ba8','#1b1722'],VI:['Virales de internet','#a6d62b','#1b1722'],TE:['Tecnología','#1b1722','#fff']};
@@ -35,7 +35,8 @@ audio.preload='auto';
 
 function clock(s){s=Math.max(0,Math.floor(s||0));return Math.floor(s/60)+':'+('0'+s%60).slice(-2)}
 function icon(on){$('ico').setAttribute('d',on?PAUSE:PLAY);btn.setAttribute('aria-label',on?'Parar':'Escuchar')}
-function ready(){btn.disabled=false;$('msg').textContent=''}
+function hint(){$('msg').textContent=limit?'A ciegas: solo se escuchan '+limit+' segundos.':''}
+function ready(){btn.disabled=false;hint()}
 function fail(text){btn.disabled=false;icon(false);$('msg').textContent=text}
 function length(){return limit||(isFinite(audio.duration)?audio.duration:0)}
 function show(){$('time').textContent=clock(audio.currentTime)+(length()?' / '+clock(length()):'')}
@@ -77,10 +78,17 @@ btn.onclick=function(){
   if(!audio.getAttribute('src')){btn.disabled=true;$('msg').textContent='Cargando…';return loadSong(start)}
   if(audio.paused)start();else audio.pause();
 };
-audio.onplay=function(){$('msg').textContent='';icon(true)};
-audio.onpause=audio.onended=function(){icon(false)};
+// "A ciegas" cards stop at their limit. The timer is finer than timeupdate, and playing again always restarts from 0,
+// also from the lock screen controls, which call play() without going through the button.
+function stopAtLimit(){if(limit&&audio.currentTime>=limit){audio.pause();audio.currentTime=limit;show()}}
+var watch=0;
+audio.onplay=function(){
+  if(limit&&audio.currentTime>=limit)audio.currentTime=0;
+  hint();icon(true);clearInterval(watch);if(limit)watch=setInterval(stopAtLimit,50);
+};
+audio.onpause=audio.onended=function(){clearInterval(watch);icon(false)};
 audio.onloadedmetadata=show;
-audio.ontimeupdate=function(){if(limit&&audio.currentTime>=limit){audio.pause();audio.currentTime=limit}show()};
+audio.ontimeupdate=function(){if(!audio.paused)stopAtLimit();show()};
 audio.onerror=function(){
   if(!audio.getAttribute('src'))return;
   audio.removeAttribute('src');
