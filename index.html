@@ -11,7 +11,21 @@ h1{font-size:clamp(28px,8vw,44px);line-height:1.1;margin:0;font-weight:800}
 button{appearance:none;border:0;background:#fff;color:#1b1722;width:min(56vw,30vh,240px);aspect-ratio:1;border-radius:50%;padding:0;cursor:pointer;display:grid;place-items:center;touch-action:manipulation}
 button:focus-visible{outline:4px solid currentColor;outline-offset:6px}
 button:disabled{opacity:.55;cursor:default}
-svg{width:46%;height:46%}
+.ic{width:46%;height:46%;grid-area:1/1}
+#play{position:relative;overflow:visible;margin:14px}
+#ring{position:absolute;inset:-14px;width:calc(100% + 28px);height:calc(100% + 28px);transform:rotate(-90deg);pointer-events:none}
+#ring circle{fill:none;stroke:currentColor;stroke-width:4}
+#ring{color:var(--ink,#fff)}
+#ring .b{opacity:.28}
+.go{display:inline-block;width:auto;aspect-ratio:auto;border-radius:999px;padding:14px 30px;font:700 18px system-ui,-apple-system,Roboto,sans-serif;margin:0 6px 10px}
+.ghost{background:transparent;color:inherit;border:2px solid currentColor}
+#rev{padding:24px 20px 40px;max-width:520px;margin:0 auto}
+#rev img{display:block;max-width:100%;max-height:44vh;margin:0 auto 14px;border-radius:12px}
+#rev .y{font-size:clamp(72px,24vw,120px);line-height:1;font-weight:800;margin:0 0 8px}
+#rev h2{font-size:clamp(24px,7vw,34px);line-height:1.15;margin:0 0 4px}
+#rev p{font-size:18px;line-height:1.45;margin:0 0 14px}
+#rev a{color:inherit;font-weight:700;font-size:18px;display:inline-block;padding:12px}
+#rev small{display:block;margin-top:14px}
 #time{font-size:clamp(30px,9vw,46px);font-weight:600;font-variant-numeric:tabular-nums;margin:0}
 #msg{margin:8px 0 0;min-height:3em;font-size:18px;line-height:1.5}
 small{font-size:14px}
@@ -19,11 +33,12 @@ small{font-size:14px}
 [hidden],#reload[hidden]{display:none}
 </style></head><body><main>
 <h1 id="cat">Carta</h1>
-<button id="play" type="button" aria-label="Escuchar" disabled><svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path id="ico" d="M7 3v18l14-9z"/></svg></button>
-<div><p id="time">0:00</p><p id="msg" role="status"></p><button id="reload" type="button" hidden>Recargar</button></div>
+<button id="play" type="button" aria-label="Escuchar" disabled><svg id="ring" viewBox="0 0 100 100" aria-hidden="true"><circle class="b" cx="50" cy="50" r="48"/><circle id="arc" cx="50" cy="50" r="48" pathLength="1" stroke-dasharray="1" stroke-dashoffset="0"/></svg><svg class="ic" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path id="ico" d="M7 3v18l14-9z"/></svg></button>
+<div><p id="time">0:00</p><p id="msg" role="status"></p><button id="reload" type="button" hidden>Recargar</button><div id="ask" hidden><button id="show" class="go ghost" type="button">Revelar</button></div></div>
 <small id="credit"></small>
 </main>
-<script src="cartas.js?v=4481c44d"></script>
+<section id="rev" hidden aria-live="polite"></section>
+<script src="cartas.js?v=c2251024"></script>
 <script>
 // Each QR opens this page with a card code: ?k7wq
 var CATS={MI:['Música internacional','#2f6fed','#fff'],ME:['Música en español','#d62f2f','#fff'],BS:['Bandas sonoras','#ffd23f','#1b1722'],PE:['Películas','#1b8a4b','#fff'],HH:['Hechos históricos','#6b7280','#fff'],IN:['Inventos y cultura pop','#ff8a1f','#1b1722'],DE:['Deportes','#14b8b8','#1b1722'],SE:['Series de televisión','#7b3fb5','#fff'],AN:['Anuncios de televisión','#f06ba8','#1b1722'],VI:['Virales de internet','#a6d62b','#1b1722'],TE:['Tecnología','#1b1722','#fff']};
@@ -33,13 +48,22 @@ var code=location.search.slice(1,5).toLowerCase(),card=CARTAS[code];
 var audio=new Audio(),btn=$('play'),limit=0,speaking=false,started=0,retried=false;
 audio.preload='auto';
 
+var gain=1,from=0,END=.7;
 function clock(s){s=Math.max(0,Math.floor(s||0));return Math.floor(s/60)+':'+('0'+s%60).slice(-2)}
 function icon(on){$('ico').setAttribute('d',on?PAUSE:PLAY);btn.setAttribute('aria-label',on?'Parar':'Escuchar')}
 function hint(){$('msg').textContent=limit?'A ciegas: solo se escuchan '+limit+' segundos.':''}
 function ready(){btn.disabled=false;hint()}
 function fail(text){btn.disabled=false;icon(false);$('msg').textContent=text}
-function length(){return limit||(isFinite(audio.duration)?audio.duration:0)}
-function show(){$('time').textContent=clock(audio.currentTime)+(length()?' / '+clock(length()):'')}
+// Songs with a silent start skip it (from). Everything shown on screen counts from there.
+function length(){return limit||(isFinite(audio.duration)?audio.duration-from:0)}
+function pos(){return Math.max(0,audio.currentTime-from)}
+function show(){
+  var L=length(),left=L?Math.max(0,L-pos()):0;
+  $('time').textContent=L?clock(Math.ceil(left-.05)):'0:00';
+  $('arc').setAttribute('stroke-dashoffset',L?Math.min(1,pos()/L):0);
+}
+// Loud songs come down to the common level, and the last moments fade out. iPhone ignores both and plays at its own volume.
+function level(){var L=length();audio.volume=Math.max(0,Math.min(1,gain*(L?Math.min(1,Math.max(0,L-pos())/END):1)))}
 
 // Deezer preview links expire, so a fresh one is requested every time.
 function loadSong(then){
@@ -51,7 +75,7 @@ function loadSong(then){
     if(!url){audio.removeAttribute('src');fail('No se ha podido cargar. Toca para reintentar.');return}
     audio.src=url;audio.load();ready();if(then)then();
   }
-  window.onTrack=function(t){end(t&&t.preview)};
+  window.onTrack=function(t){cover=t&&t.album&&(t.album.cover_xl||t.album.cover_big)||'';end(t&&t.preview)};
   s.onerror=function(){end(null)};
   s.src='https://api.deezer.com/track/'+card.d+'?output=jsonp&callback=onTrack';
   document.head.appendChild(s);
@@ -69,7 +93,8 @@ function stopSpeaking(){speaking=false;icon(false)}
 function tick(){if(!speaking)return;$('time').textContent=clock((Date.now()-started)/1000);setTimeout(tick,250)}
 
 function start(){
-  if(limit&&audio.currentTime>=limit)audio.currentTime=0;
+  if(audio.ended||(limit&&pos()>=limit)||audio.currentTime<from)audio.currentTime=from;
+  audio.volume=gain;
   var p=audio.play();
   if(p)p.catch(function(e){if(e.name!=='AbortError')fail('Toca otra vez para escuchar.')});
 }
@@ -80,11 +105,13 @@ btn.onclick=function(){
 };
 // "A ciegas" cards stop at their limit. The timer is finer than timeupdate, and playing again always restarts from 0,
 // also from the lock screen controls, which call play() without going through the button.
-function stopAtLimit(){if(limit&&audio.currentTime>=limit){audio.pause();audio.currentTime=limit;show()}}
+function stopAtLimit(){if(limit&&pos()>=limit){audio.pause();audio.currentTime=from+limit;show()}}
+function beat(){stopAtLimit();if(!audio.paused){level();show()}}
 var watch=0;
 audio.onplay=function(){
-  if(limit&&audio.currentTime>=limit)audio.currentTime=0;
-  hint();icon(true);clearInterval(watch);if(limit)watch=setInterval(stopAtLimit,50);
+  if(limit&&pos()>=limit)audio.currentTime=from;
+  hint();icon(true);clearInterval(watch);watch=setInterval(beat,50);
+  if(card.r)$('ask').hidden=false;
 };
 audio.onpause=audio.onended=function(){clearInterval(watch);icon(false)};
 audio.onloadedmetadata=show;
@@ -96,6 +123,32 @@ audio.onerror=function(){
   else fail('No se ha podido cargar. Toca para reintentar.');
 };
 
+// The answer comes from its own file, only after two taps, so nobody sees it by accident.
+var asked=0;
+$('show').onclick=function(){
+  if(!asked){asked=1;$('show').textContent='¿Todo colocado y apostado? Toca otra vez';setTimeout(function(){asked=0;if($('show'))$('show').textContent='Revelar'},4000);return}
+  $('show').disabled=true;$('show').textContent='Revelando…';
+  fetch('r/'+code+'.txt').then(function(r){if(!r.ok)throw 0;return r.text()}).then(function(t){
+    var b=atob(t.trim()),u=new Uint8Array(b.length);
+    for(var i=0;i<b.length;i++)u[i]=b.charCodeAt(i)^code.charCodeAt(i%4);
+    reveal(JSON.parse(new TextDecoder().decode(u)));
+  }).catch(function(){asked=0;$('show').disabled=false;$('show').textContent='No se ha podido revelar. Toca para reintentar'});
+};
+function el(tag,text,cls){var e=document.createElement(tag);if(text)e.textContent=text;if(cls)e.className=cls;return e}
+var cover='';
+function reveal(d){
+  var s=$('rev'),im=d.m||cover,credit=el('small',d.m?'Imagen: Wikipedia':'Imagen: Deezer');s.textContent='';
+  if(im){var g=el('img');g.alt='';g.referrerPolicy='no-referrer';g.onerror=function(){g.remove();credit.remove()};g.src=im;s.appendChild(g)}
+  s.appendChild(el('p',d.y,'y'));s.appendChild(el('h2',d.s));s.appendChild(el('p',d.x));
+  if(d.f)s.appendChild(el('p',d.f));
+  var row=el('div'),ok=el('button','Hueco acertado','go'),no=el('button','Hueco fallado','go ghost'),fx=new Audio();
+  var link=el('a','Apuntar en el marcador');link.hidden=true;
+  function res(v){audio.pause();fx.src=v?'acierto.mp3':'fallo.mp3';fx.play();link.hidden=false;link.href='marcador.html#'+(v?'acierto':'fallo')+(d.e?'&'+encodeURIComponent(d.e):'')}
+  ok.type=no.type='button';ok.onclick=function(){res(1)};no.onclick=function(){res(0)};
+  row.appendChild(ok);row.appendChild(no);s.appendChild(row);s.appendChild(link);
+  if(im)s.appendChild(credit);
+  document.querySelector('main').style.minHeight='auto';$('ask').hidden=true;$('msg').textContent='';s.hidden=false;s.scrollIntoView({behavior:'smooth'});
+}
 function unknown(){
   btn.hidden=$('time').hidden=true;
   $('cat').textContent=code?'No encuentro esta carta':'Escanea el QR de una carta';
@@ -105,7 +158,7 @@ $('reload').onclick=function(){location.replace('?'+code+'&'+Date.now())};
 function init(){
 var c=CATS[card.c];$('cat').textContent=c[0];
   document.body.style.setProperty('--bg',c[1]);document.body.style.setProperty('--ink',c[2]);
-  limit=card.l||0;show();
+  limit=card.l||0;gain=card.g||1;from=card.i||0;show();
   if('mediaSession' in navigator&&window.MediaMetadata)navigator.mediaSession.metadata=new MediaMetadata({title:'Carta',artist:c[0]});
   if(card.d){$('credit').textContent='Audio: Deezer';loadSong()}
   else if(card.t){$('credit').textContent='Voz del teléfono';ready()}
