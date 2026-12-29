@@ -12,12 +12,13 @@ header p{margin:0;max-width:60ch}
 #cats{display:flex;flex-wrap:wrap;gap:8px;margin-top:18px}
 #cats button{border:3px solid transparent;border-radius:999px;min-height:44px;padding:4px 14px;font:600 15px/1.2 inherit;font-family:inherit;cursor:pointer}
 #cats button[aria-pressed=true]{border-color:#fff;outline:2px solid #35204f;outline-offset:-5px}
-button:focus-visible,input:focus-visible{outline:3px solid #ff5fa2;outline-offset:2px}
+button:focus-visible,input:focus-visible,select:focus-visible{outline:3px solid #ff5fa2;outline-offset:2px}
 main{padding:16px max(5vw,16px) calc(150px + env(safe-area-inset-bottom))}
 .tools{display:flex;flex-wrap:wrap;gap:10px;align-items:center}
 #q{flex:1 1 240px;max-width:460px;min-height:44px;font:16px system-ui,sans-serif;padding:8px 14px;border:2px solid var(--line);border-radius:10px;background:var(--bg);color:var(--ink)}
 #voz{min-height:44px;font:16px system-ui,sans-serif;padding:8px 10px;border:2px solid var(--line);border-radius:10px;background:var(--bg);color:var(--ink);max-width:100%}
 label.f{display:flex;gap:8px;align-items:center;min-height:44px}label.f input{width:22px;height:22px}
+#cero{min-height:44px;padding:0 14px;border:2px solid var(--line);background:none;color:var(--ink);border-radius:10px;font:600 15px system-ui,sans-serif;cursor:pointer}
 h2{font-size:24px;margin:22px 0 4px}
 ul{list-style:none;margin:0;padding:0;display:grid;grid-template-columns:repeat(auto-fill,minmax(min(100%,360px),1fr));gap:0 28px}
 li{border-bottom:1px solid var(--line);padding:10px 0;display:grid;grid-template-columns:56px 1fr auto;gap:12px;align-items:center}
@@ -36,7 +37,7 @@ li p{margin:0;font-size:15px;grid-column:1/-1}
 details{border:2px solid var(--line);border-radius:10px;padding:0 14px;margin-bottom:14px;max-width:70ch}summary{min-height:44px;padding:10px 0;font-weight:600;cursor:pointer}details ol,details ul{padding-left:1.3em;margin:0 0 10px}details li{display:list-item;border:0;padding:4px 0}details p,details li{font-size:16px}details li::marker{font-weight:600}details ol{list-style:decimal;display:block}details ul{list-style:disc;display:block}
 [hidden]{display:none!important}
 </style></head><body>
-<header><h1>Probar las cartas</h1><p id="intro">Dale al play de cada carta. Si algo suena mal o no es lo que toca, pulsa «Mal». Al final, copia la lista y pégala en el chat.</p><div id="cats"></div></header>
+<header><h1>Probar las cartas</h1><p id="intro">Dale al play de cada carta. Si algo suena mal o no es lo que toca, pulsa «Mal». Al final, copia la lista y pégala en el chat. Este navegador recuerda las que ya has escuchado, así que puedes hacerlo a ratos.</p><div id="cats"></div></header>
 <main id="main" hidden><p style="margin:0 0 14px"><a href="marcador.html" style="color:inherit;font-weight:600;display:inline-block;padding:10px 0">Abrir el marcador de la partida</a></p><details id="partida"><summary>Cómo se juega y cómo se gana: a 10 puntos, con 2 de ventaja</summary>
 <p><b>Gana el primer equipo que tiene 10 puntos o más y saca 2 de ventaja al segundo.</b> Con 10 a 9 se sigue jugando. Se juega de 4 a 8 personas. Cada jugador es un equipo. Si sois 6 u 8, podéis ir por parejas, y cada pareja es un equipo.</p>
 <p><b>Para empezar</b></p>
@@ -106,7 +107,7 @@ details{border:2px solid var(--line);border-radius:10px;padding:0 14px;margin-bo
 <li>Al terminar, aparta las cartas usadas. En la siguiente partida, coge las especiales de la reserva. Cuando no queden bastantes de un tipo, recupera las usadas de ese tipo.</li>
 </ol>
 <p>Si queréis un mazo de otro tamaño, mantened la proporción. Doble o nada, Robo e Intercambio son las más potentes, porque mueven cartas ya ganadas o las dan a otro jugador: poned como mucho una de cada tipo por cada 100 cartas y, en un mazo de 50, solo una de las tres.</p>
-</details><div class="tools"><input id="q" type="search" placeholder="Buscar título, artista o año" aria-label="Buscar una carta"><select id="voz" aria-label="Filtrar por voz o tipo de audio"><option value="">Todas las voces</option></select><label class="f"><input type="checkbox" id="seg"> Escuchar seguidas</label><label class="f"><input type="checkbox" id="pend"> Solo sin escuchar</label></div><textarea id="txt" hidden readonly aria-label="Lista para copiar"></textarea><h2 id="t"></h2><ul id="out"></ul></main>
+</details><div class="tools"><input id="q" type="search" placeholder="Buscar título, artista o año" aria-label="Buscar una carta"><select id="voz" aria-label="Qué cartas ver"><option value="">Por categoría</option></select><label class="f"><input type="checkbox" id="seg"> Escuchar seguidas</label><label class="f"><input type="checkbox" id="pend"> Solo sin escuchar</label><button id="cero" type="button">Empezar de cero</button></div><textarea id="txt" hidden readonly aria-label="Lista para copiar"></textarea><h2 id="t"></h2><ul id="out"></ul></main>
 <div id="bar" hidden><span id="now" role="status"></span><span id="n"></span><button id="copy" type="button">Copiar lo marcado</button></div>
 <script>
 // The card list is encrypted: its key travels only in the link, after the #, and is never sent to the server.
@@ -116,22 +117,29 @@ var $=function(i){return document.getElementById(i)},D=[],cat='MI',cur=null,turn
 var audio=new Audio(),SILENCE='data:audio/wav;base64,UklGRiQAAABXQVZFZm10IBAAAAABAAEAQB8AAEAfAAABAAgAZGF0YQAAAAA=';
 function load(k){try{return new Set(JSON.parse(localStorage.getItem(k)||'[]'))}catch(e){return new Set()}}
 function save(k,s){try{localStorage.setItem(k,JSON.stringify(Array.from(s)))}catch(e){}}
-var bad=load('probar-mal'),heard=load('probar-oidas');
+var bad=load('probar-mal'),heard={};
+// A card counts as listened only for the audio it has now: ver() changes when its audio does.
+function ver(r){return r.d?'d'+r.d:r.h||'v'}
+function isHeard(r){return heard[r.k]===ver(r)}
+function total(){return D.filter(isHeard).length}
+function keep(){try{localStorage.setItem('probar-oidas2',JSON.stringify(heard))}catch(e){}}
+function src(r){return 'voz/'+r.k+'.mp3'+(r.h?'?'+r.h:'')}
 function esc(s){return String(s).replace(/[&<>"]/g,function(c){return{'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]})}
 function norm(s){return s.normalize('NFD').replace(/[\u0300-\u036f]/g,'').toLowerCase()}
 function kind(r){return r.v||'Canción'}
 function shown(){
   var q=norm($('q').value.trim());
   var v=$('voz').value;
-  return D.filter(function(r){return(!v||(v==='*'?r.t:kind(r)===v))&&(q?norm(r.y+' '+r.s+' '+r.x).indexOf(q)>=0:v||r.c===cat)&&(!$('pend').checked||!heard.has(r.k)||r===cur)});
+  return D.filter(function(r){return(!v||v==='+'||(v==='*'?r.t:v==='!'?bad.has(r.k):kind(r)===v))&&(q?norm(r.y+' '+r.s+' '+r.x).indexOf(q)>=0:v||r.c===cat)&&(!$('pend').checked||!isHeard(r)||r===cur)});
 }
 function row(r){
   var c=CATS[r.c],on=r===cur,play=on&&!audio.paused;
   var d=kind(r);d=d==='Canción'||d==='Grabación real'?d:'Voz: '+d;
-  return '<li data-k="'+r.k+'"'+(on?' class="on"':'')+'><button class="p" type="button" style="background:'+c[1]+';color:'+c[2]+'" aria-label="'+(play?'Parar ':'Escuchar ')+esc(r.s)+'"><svg viewBox="0 0 24 24" fill="currentColor"><path d="'+(play?PAUSE:PLAY)+'"/></svg></button><div><b>'+r.y+' · '+esc(r.s)+'</b><small>'+esc(r.x)+'</small><small>'+(heard.has(r.k)?'✓ Escuchada · ':'')+'N.º '+r.n+' · '+d+(r.l?' · solo 10 segundos':'')+'</small></div><button class="m" type="button" aria-pressed="'+bad.has(r.k)+'">Mal</button>'+(on&&r.p?'<p>'+esc(r.p)+'</p>':'')+'</li>';
+  return '<li data-k="'+r.k+'"'+(on?' class="on"':'')+'><button class="p" type="button" style="background:'+c[1]+';color:'+c[2]+'" aria-label="'+(play?'Parar ':'Escuchar ')+esc(r.s)+'"><svg viewBox="0 0 24 24" fill="currentColor"><path d="'+(play?PAUSE:PLAY)+'"/></svg></button><div><b>'+r.y+' · '+esc(r.s)+'</b><small>'+esc(r.x)+'</small><small>'+(isHeard(r)?'✓ Escuchada · ':r.k in heard?'Ha cambiado desde que la escuchaste · ':'')+'N.º '+r.n+' · '+d+(r.l?' · solo 10 segundos':'')+'</small></div><button class="m" type="button" aria-pressed="'+bad.has(r.k)+'">Mal</button>'+(on&&r.p?'<p>'+esc(r.p)+'</p>':'')+'</li>';
 }
 function count(){
-  $('n').textContent=heard.size+' de '+D.length+' escuchadas, '+bad.size+(bad.size===1?' marcada':' marcadas');
+  $('n').textContent=total()+' de '+D.length+' escuchadas, '+bad.size+(bad.size===1?' marcada':' marcadas');
+  var o=$('voz').querySelector('[value="!"]');if(o)o.textContent='Marcadas «Mal» ('+bad.size+')';
 }
 function draw(){
   $('cats').innerHTML=Object.keys(CATS).map(function(k){var c=CATS[k];return '<button type="button" data-c="'+k+'" aria-pressed="'+(k===cat&&!$('q').value&&!$('voz').value)+'" style="background:'+c[1]+';color:'+c[2]+'">'+c[0]+'</button>'}).join('');
@@ -147,25 +155,51 @@ function redraw(r){
 }
 function say(t){$('now').textContent=t||''}
 function play(r){
-  var old=cur,mine=++turn;cur=r;audio.pause();
-  // Start the player inside the tap, because iPhone refuses it once the song address has arrived.
-  audio.src=r.d?SILENCE:'voz/'+r.k+'.mp3';
-  var p=audio.play();if(p)p.catch(function(e){if(!r.d&&e.name!=='AbortError'&&mine===turn)say('No ha sonado. Toca otra vez.')});
+  var old=cur,mine=++turn,wait=r.d||(kept&&r.h);cur=r;audio.pause();
+  // Start the player inside the tap, because iPhone refuses it once the audio address arrives later.
+  audio.src=wait?SILENCE:src(r);
+  var p=audio.play();if(p)p.catch(function(e){if(!wait&&e.name!=='AbortError'&&mine===turn)say('No ha sonado. Toca otra vez.')});
   redraw(old);redraw(r);
-  say((r.d?'Cargando ':'Suena ')+r.s);
-  if(!r.d)return;
+  say((wait?'Cargando ':'Suena ')+r.s);
+  function go(url){
+    audio.src=url;var q=audio.play();
+    if(q)q.then(function(){if(mine===turn)say('Suena '+r.s)}).catch(function(e){if(e.name!=='AbortError'&&mine===turn){say('Toca otra vez para escuchar.');redraw(r)}});
+  }
+  if(!r.d){
+    if(wait)fresh(r).then(function(good){
+      if(mine!==turn)return;
+      if(good)return go(src(r));
+      cur=null;audio.pause();redraw(r);say('Sin conexión no se puede comprobar el audio de '+r.s+'. Prueba otra vez con cobertura.');
+    });
+    return;
+  }
   var s=document.createElement('script'),done=false,cb='t'+mine,timer=setTimeout(function(){end(null)},10000);
   function end(url){
     if(done)return;done=true;clearTimeout(timer);s.remove();
     if(mine!==turn)return;
     if(!url){cur=null;redraw(r);say('No se ha podido cargar '+r.s+'. Prueba otra vez y, si sigue igual, márcala.');return}
-    audio.src=url;var q=audio.play();
-    if(q)q.then(function(){if(mine===turn)say('Suena '+r.s)}).catch(function(e){if(e.name!=='AbortError'&&mine===turn){say('Toca otra vez para escuchar.');redraw(r)}});
+    go(url);
   }
   window[cb]=function(t){end(t&&t.preview)};
   s.onerror=function(){end(null)};
   s.src='https://api.deezer.com/track/'+r.d+'?output=jsonp&callback='+cb;
   document.head.appendChild(s);
+}
+// A phone that saved the voices to play without coverage plays its own copy of each one, and that copy can be an older take.
+// Before playing, the copy is compared with the audio the list expects and replaced if it is another one.
+// fresh() answers false when the copy is an older take and the current one can't be fetched: that card is not played here.
+var kept=false;if(window.caches)caches.has('voz').then(function(y){kept=y},function(){});
+function fresh(r){
+  var u=new URL('voz/'+r.k+'.mp3',location.href).href,c,old;
+  return caches.open('voz').then(function(x){c=x;return c.match(u)}).then(function(s){return s&&s.arrayBuffer()}).then(function(b){
+    if(!b)return true;
+    old=b;
+    return crypto.subtle.digest('SHA-1',b).then(function(d){
+      var h=Array.from(new Uint8Array(d).subarray(0,3),function(x){return('0'+x.toString(16)).slice(-2)}).join('');
+      if(h===r.h)return true;
+      return c.delete(u).then(function(){return fetch(src(r))}).then(function(n){if(!n.ok)throw 0;return c.put(u,n)}).then(function(){return true},function(){return c.put(u,new Response(old,{headers:{'Content-Type':'audio/mpeg'}})).then(function(){return false})});
+    });
+  }).catch(function(){return true});
 }
 function real(){return cur&&audio.src.indexOf('data:')!==0}
 function next(){
@@ -176,7 +210,7 @@ function next(){
 audio.onplay=audio.onpause=function(){if(real())redraw(cur)};
 audio.ontimeupdate=function(){
   if(!real())return;
-  if(audio.currentTime>3&&!heard.has(cur.k)){heard.add(cur.k);save('probar-oidas',heard);redraw(cur);count()}
+  if(audio.currentTime>3&&!isHeard(cur)){heard[cur.k]=ver(cur);keep();redraw(cur);count()}
   if(cur.l&&audio.currentTime>=cur.l&&!audio.paused){audio.pause();audio.currentTime=0;next()}
 };
 audio.onended=function(){if(real()){redraw(cur);next()}};
@@ -187,11 +221,27 @@ $('out').onclick=function(e){
   if(b.className==='m'){bad.has(k)?bad.delete(k):bad.add(k);save('probar-mal',bad);b.setAttribute('aria-pressed',bad.has(k));count();return}
   if(r===cur&&real()&&!audio.error){if(audio.paused)audio.play();else audio.pause()}else play(r);
 };
-$('cats').onclick=function(e){var b=e.target.closest('button');if(b){cat=b.dataset.c;$('q').value=$('voz').value='';draw()}};
-$('q').oninput=$('pend').onchange=$('voz').onchange=draw;
+// The phone remembers the list and the two boxes, so the next visit continues where this one stopped.
+function view(){try{localStorage.setItem('probar-vista',JSON.stringify({c:cat,v:$('voz').value,s:$('seg').checked,p:$('pend').checked}))}catch(e){}}
+$('cats').onclick=function(e){var b=e.target.closest('button');if(b){cat=b.dataset.c;$('q').value=$('voz').value='';view();draw()}};
+$('q').oninput=draw;
+$('pend').onchange=$('voz').onchange=function(){view();draw()};
+$('seg').onchange=view;
+var sure=0;
+$('cero').onclick=function(){
+  var b=this,n=Object.keys(heard).length;
+  function back(){clearTimeout(sure);sure=0;b.textContent='Empezar de cero'}
+  if(!n){back();return say('No hay ninguna carta marcada como escuchada.')}
+  if(!sure){
+    b.textContent='Toca otra vez para borrar';sure=setTimeout(back,6000);
+    return say('Vas a quitar la marca de escuchada a '+n+(n===1?' carta':' cartas')+'. Toca otra vez el botón para confirmarlo.');
+  }
+  back();heard={};keep();draw();
+  say('Hecho: ninguna carta figura como escuchada.'+(bad.size?' Las que marcaste «Mal» siguen marcadas.':''));
+};
 $('copy').onclick=function(){
   var L=D.filter(function(r){return bad.has(r.k)});
-  var t=L.length?'Estas cartas suenan mal:\n'+L.map(function(r){return '- N.º '+r.n+', '+r.s+' ('+r.y+'), '+CATS[r.c][0]}).join('\n'):'He revisado '+heard.size+' cartas y no he marcado ninguna.';
+  var t=L.length?'Estas cartas suenan mal:\n'+L.map(function(r){return '- N.º '+r.n+', '+r.s+' ('+r.y+'), '+CATS[r.c][0]}).join('\n'):'He revisado '+total()+' cartas y no he marcado ninguna.';
   function show(){$('txt').hidden=false;$('txt').value=t;$('txt').scrollIntoView({block:'center'});$('txt').select();say('Copia el texto y pégalo en el chat.')}
   if(navigator.clipboard)navigator.clipboard.writeText(t).then(function(){say('Copiado. Pégalo en el chat.')},show);else show();
 };
@@ -206,9 +256,21 @@ function stop(t){$('intro').textContent=t}
     var k=await crypto.subtle.importKey('raw',raw,'AES-GCM',false,['decrypt']);
     D=JSON.parse(new TextDecoder().decode(await crypto.subtle.decrypt({name:'AES-GCM',iv:b.slice(0,12)},k,b.slice(12))));
   }catch(e){return stop('No se ha podido abrir la lista. Comprueba la conexión y abre otra vez el enlace del chat.')}
+  try{heard=JSON.parse(localStorage.getItem('probar-oidas2'))||{}}catch(e){heard={}}
+  // Marks made before 29 Dec carried no version. They are kept, except on the cards whose audio changed that day (a).
+  var was=load('probar-oidas');
+  if(was.size){D.forEach(function(r){if(was.has(r.k)&&!r.a&&!(r.k in heard))heard[r.k]=ver(r)});keep();try{localStorage.removeItem('probar-oidas')}catch(e){}}
+  $('voz').add(new Option('Todas las cartas ('+D.length+')','+'));
   $('voz').add(new Option('Tanda nueva para escuchar ('+D.filter(function(r){return r.t}).length+')','*'));
+  $('voz').add(new Option('Marcadas «Mal»','!'));
   var N={};D.forEach(function(r){N[kind(r)]=(N[kind(r)]||0)+1});
   Object.keys(N).sort(function(a,b){return N[b]-N[a]}).forEach(function(k){$('voz').add(new Option((k==='Canción'?'Canciones':k==='Grabación real'?'Grabaciones reales':'Voz: '+k)+' ('+N[k]+')',k))});
+  try{
+    var w=JSON.parse(localStorage.getItem('probar-vista'))||{};
+    if(CATS[w.c])cat=w.c;
+    $('seg').checked=!!w.s;$('pend').checked=!!w.p;
+    if(Array.from($('voz').options).some(function(o){return o.value===w.v}))$('voz').value=w.v;
+  }catch(e){}
   if(tanda)$('voz').value='*';
   $('main').hidden=$('bar').hidden=false;draw();
 })();
