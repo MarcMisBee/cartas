@@ -6,8 +6,9 @@ function ganador(E,meta){
   var g=E.findIndex(function(e,i){return e.p>=meta&&E.every(function(o,k){return k===i||e.p-o.p>=2})});
   return g<0?null:g;
 }
-function valor(c){return c.hueco?1+(c.que?1:0)+(c.ano?1:0):0}
-// j: {equipo, especial, hueco, que, ano, rival, rivalAcierta, ladron, fichas, segunda:{hueco,que,ano}}
+// Marc, 29 Dec: a card in the right place is 1 point, with no extras. ano only counts in expert mode.
+function valor(c){return c.hueco?1:0}
+// j: {equipo, especial, hueco, ano, rival, rivalAcierta, ladron, fichas, segunda:{hueco}}
 function jugada(s,j){
   var E=s.equipos.map(function(e){return{n:e.n,p:e.p,f:e.f}}),t=E[j.equipo],m=[];
   function pts(e,d){var a=e.p;e.p=Math.max(0,e.p+d);if(e.p!==a)m.push(e.n+(e.p>a?' suma ':' pierde ')+Math.abs(e.p-a))}

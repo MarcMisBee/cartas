@@ -30,8 +30,8 @@ label{display:block;margin:12px 0 6px;font-weight:600}#said{min-height:1.5em;mar
 <div id="spb"><label for="sp">Carta</label><select id="sp"></select></div>
 <div id="ap" hidden><label>Fichas apostadas</label><div class="g" id="apn"></div></div>
 <div id="hb"><label>¿Hueco correcto?</label><div class="g"><button type="button" data-k="hueco" data-v="1">Sí</button><button type="button" data-k="hueco" data-v="0">No</button></div></div>
-<div id="ex"><label id="exl">¿Y además?</label><div class="g"><button type="button" data-t="que">Acertó qué es</button><button type="button" data-t="ano">Clavó el año</button></div></div>
-<div id="sec" hidden><label for="s2">Segunda carta</label><select id="s2"><option value="">No la ha jugado</option><option value="1">Hueco correcto</option><option value="2">Hueco correcto y 1 punto más</option><option value="3">Hueco correcto y 2 puntos más</option><option value="0">Hueco equivocado</option></select></div>
+<div id="ex"><label>¿Clavó el año exacto?</label><div class="g"><button type="button" data-t="ano">Sí</button></div></div>
+<div id="sec" hidden><label for="s2">Segunda carta</label><select id="s2"><option value="">No la ha jugado</option><option value="1">Hueco correcto</option><option value="0">Hueco equivocado</option></select></div>
 <div id="lad" hidden><label for="ls">¿Quién se la queda?</label><select id="ls"></select></div>
 <div id="riv"><label for="rs">¿Alguien apostó en contra?</label><select id="rs"></select><div id="rok" hidden><label>¿Acertó su hueco el que apostó?</label><div class="g"><button type="button" data-k="rivalAcierta" data-v="1">Sí</button><button type="button" data-k="rivalAcierta" data-v="0">No</button></div></div></div>
 <button class="main" id="ok" type="button">Apuntar</button></div>
@@ -48,7 +48,7 @@ function fill(sel,L,v){sel.textContent='';L.forEach(function(x){var p=mk('option
 function setup(){
   $('setup').hidden=false;$('game').hidden=true;
   $('modes').textContent='';Object.keys(MODOS).forEach(function(k){var b=mk('button',MODOS[k].n);b.type='button';press(b,k===cfg.modo);b.onclick=function(){cfg.modo=k;setup()};$('modes').appendChild(b)});
-  $('info').textContent={normal:'Gana el primero que llega a 10 puntos con 2 de ventaja. Hasta 3 puntos por carta.',rapida:'Las mismas reglas, pero basta con 7 puntos y 2 de ventaja.',experto:'Solo cuenta clavar el año exacto. Gana el primero que llega a 5 con 2 de ventaja. Sin especiales, fichas ni apuestas.'}[cfg.modo];
+  $('info').textContent={normal:'Gana el primero que llega a 10 puntos con 2 de ventaja. Cada carta bien colocada vale 1 punto.',rapida:'Las mismas reglas, pero basta con 7 puntos y 2 de ventaja.',experto:'Solo cuenta clavar el año exacto. Gana el primero que llega a 5 con 2 de ventaja. Sin especiales, fichas ni apuestas.'}[cfg.modo];
   $('nums').textContent='';for(var i=2;i<=8;i++)(function(i){var b=mk('button',i);b.type='button';b.style.flexBasis='11%';b.setAttribute('aria-label',i+' equipos');press(b,i===cfg.n);b.onclick=function(){read();cfg.n=i;setup()};$('nums').appendChild(b)})(i);
   $('names').textContent='';for(i=0;i<cfg.n;i++){var l=mk('label','Equipo '+(i+1)),x=mk('input');x.maxLength=20;x.placeholder='Equipo '+(i+1);x.value=cfg.names[i]||'';l.htmlFor=x.id='n'+i;$('names').appendChild(l);$('names').appendChild(x)}
 }
@@ -57,7 +57,7 @@ $('go').onclick=function(){
   read();var E=[];for(var i=0;i<cfg.n;i++)E.push({n:cfg.names[i]||'Equipo '+(i+1),p:0,f:cfg.modo==='experto'?0:2});
   S={modo:cfg.modo,meta:MODOS[cfg.modo].meta,equipos:E,turno:0,gana:null,texto:''};H=[];save();fresh();draw();scrollTo(0,0);
 };
-function fresh(){J={equipo:S.turno,especial:'',hueco:null,que:false,ano:false,rival:null,rivalAcierta:null,ladron:null,fichas:1,segunda:null};$('s2').value=''}
+function fresh(){J={equipo:S.turno,especial:'',hueco:null,ano:false,rival:null,rivalAcierta:null,ladron:null,fichas:1,segunda:null};$('s2').value=''}
 function change(fn){H.push(JSON.parse(JSON.stringify(S)));fn();save();draw()}
 function adj(i,k,d){change(function(){var e=S.equipos[i];e[k]=Math.max(0,e[k]+d);S.gana=ganador(S.equipos,S.meta);S.texto='Corregido a mano: '+e.n+'.'})}
 function draw(){
@@ -79,8 +79,7 @@ function form(){
   if(e==='Regalo envenenado'){var d=mk('div');d.id='reg';var l=mk('label','¿Quién la juega?'),q=mk('select');l.htmlFor=q.id='rq';d.appendChild(l);d.appendChild(q);$('spb').after(d);fill(q,E.map(function(x,i){return[i,x.n]}),t);q.onchange=function(){J.equipo=+q.value;J.rival=null;form()}}
   var mx=Math.min(3,E[t].f);$('ap').hidden=e!=='Apuesta';$('apn').textContent='';if(!mx)$('apn').appendChild(mk('span','No tiene fichas: se juega como una carta normal.'));J.fichas=Math.min(J.fichas||1,mx);
   for(var i=1;i<=mx;i++)(function(i){var b=mk('button',i);b.type='button';press(b,J.fichas===i);b.onclick=function(){J.fichas=i;form()};$('apn').appendChild(b)})(i);
-  $('hb').hidden=ex;$('ex').hidden=!ex&&!J.hueco;$('exl').textContent=ex?'¿Clavó el año exacto?':'¿Y además?';
-  document.querySelector('[data-t=que]').hidden=ex;
+  $('hb').hidden=ex;$('ex').hidden=!ex;
   document.querySelectorAll('[data-k]').forEach(function(b){press(b,J[b.dataset.k]===!!+b.dataset.v)});
   document.querySelectorAll('[data-t]').forEach(function(b){press(b,J[b.dataset.t])});
   $('sec').hidden=!(e==='Doble o nada'&&J.hueco);
@@ -93,8 +92,8 @@ function form(){
 $('sp').onchange=function(){J.especial=$('sp').value;J.equipo=S.turno;J.rival=J.ladron=null;form()};
 $('ls').onchange=function(){J.ladron=$('ls').value===''?null:+$('ls').value};
 $('rs').onchange=function(){J.rival=$('rs').value===''?null:+$('rs').value;J.rivalAcierta=null;form()};
-document.addEventListener('click',function(ev){var b=ev.target.closest('[data-k],[data-t]');if(!b)return;if(b.dataset.k){J[b.dataset.k]=!!+b.dataset.v;if(b.dataset.k==='hueco'&&!J.hueco)J.que=J.ano=false}else J[b.dataset.t]=!J[b.dataset.t];form()});
-$('ok').onclick=function(){var v=$('s2').value;J.segunda=J.especial==='Doble o nada'&&J.hueco&&v!==''?{hueco:v>0,que:v>1,ano:v>2}:null;change(function(){S=jugada(S,J);fresh()});scrollTo({top:0,behavior:'smooth'})};
+document.addEventListener('click',function(ev){var b=ev.target.closest('[data-k],[data-t]');if(!b)return;if(b.dataset.k){J[b.dataset.k]=!!+b.dataset.v;}else J[b.dataset.t]=!J[b.dataset.t];form()});
+$('ok').onclick=function(){var v=$('s2').value;J.segunda=J.especial==='Doble o nada'&&J.hueco&&v!==''?{hueco:v>0}:null;change(function(){S=jugada(S,J);fresh()});scrollTo({top:0,behavior:'smooth'})};
 $('undo').onclick=function(){if(H.length){S=H.pop();fresh();save();draw()}};
 $('new').onclick=function(){cfg={modo:S.modo,n:S.equipos.length,names:S.equipos.map(function(e){return e.n})};setup();scrollTo(0,0)};
 function begin(){if(!S)return setup();fresh();var h=location.hash.slice(1).split('&');if(h[0]&&S.gana==null){J.hueco=h[0]==='acierto';var e=decodeURIComponent(h[1]||'');if(ESP.indexOf(e)>=0&&S.modo!=='experto')J.especial=e;history.replaceState(null,'',location.pathname)}draw();if(h[0])$('play').scrollIntoView()}
