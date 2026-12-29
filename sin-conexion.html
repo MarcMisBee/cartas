@@ -9,7 +9,7 @@
 <script src="cartas.js"></script><script>
 var $=function(i){return document.getElementById(i)},L=[];
 Object.keys(CARTAS).forEach(function(c){var o=CARTAS[c];if(o.r)L.push('r/'+c+'.txt');if(!o.t&&(!o.d||o.b))L.push('voz/'+c+'.mp3')});
-var url=function(p){return new URL(p,location.href).href},V='8f90098f';
+var url=function(p){return new URL(p,location.href).href},V='02868abc';
 if(!('caches' in window)||!('serviceWorker' in navigator)){$('go').disabled=true;$('m').textContent='Este navegador no permite guardar. Prueba con Safari o Chrome, fuera del modo privado.'}
 else{navigator.serviceWorker.register('sw.js').catch(function(){});caches.open('voz').then(function(c){return c.match(url('listo'))}).then(function(r){return r?r.text():''}).then(function(t){if(t)$('m').textContent=t===V?'Ya está todo guardado en este móvil.':'Hay audios nuevos. Vuelve a guardar para tenerlos.'}).catch(function(){})}
 $('go').onclick=function(){
