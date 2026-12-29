@@ -16,6 +16,7 @@ button:focus-visible,input:focus-visible{outline:3px solid #ff5fa2;outline-offse
 main{padding:16px max(5vw,16px) calc(150px + env(safe-area-inset-bottom))}
 .tools{display:flex;flex-wrap:wrap;gap:10px;align-items:center}
 #q{flex:1 1 240px;max-width:460px;min-height:44px;font:16px system-ui,sans-serif;padding:8px 14px;border:2px solid var(--line);border-radius:10px;background:var(--bg);color:var(--ink)}
+#voz{min-height:44px;font:16px system-ui,sans-serif;padding:8px 10px;border:2px solid var(--line);border-radius:10px;background:var(--bg);color:var(--ink);max-width:100%}
 label.f{display:flex;gap:8px;align-items:center;min-height:44px}label.f input{width:22px;height:22px}
 h2{font-size:24px;margin:22px 0 4px}
 ul{list-style:none;margin:0;padding:0;display:grid;grid-template-columns:repeat(auto-fill,minmax(min(100%,360px),1fr));gap:0 28px}
@@ -106,7 +107,7 @@ details{border:2px solid var(--line);border-radius:10px;padding:0 14px;margin-bo
 <li>Al terminar, aparta las cartas usadas. En la siguiente partida, coge las especiales de la reserva. Cuando no queden bastantes de un tipo, recupera las usadas de ese tipo.</li>
 </ol>
 <p>Si queréis un mazo de otro tamaño, mantened la proporción. Doble o nada, Robo e Intercambio son las más potentes, porque mueven cartas ya ganadas o las dan a otro jugador: poned como mucho una de cada tipo por cada 100 cartas y, en un mazo de 50, solo una de las tres.</p>
-</details><div class="tools"><input id="q" type="search" placeholder="Buscar título, artista o año" aria-label="Buscar una carta"><label class="f"><input type="checkbox" id="seg"> Escuchar seguidas</label><label class="f"><input type="checkbox" id="pend"> Solo sin escuchar</label></div><textarea id="txt" hidden readonly aria-label="Lista para copiar"></textarea><h2 id="t"></h2><ul id="out"></ul></main>
+</details><div class="tools"><input id="q" type="search" placeholder="Buscar título, artista o año" aria-label="Buscar una carta"><select id="voz" aria-label="Filtrar por voz o tipo de audio"><option value="">Todas las voces</option></select><label class="f"><input type="checkbox" id="seg"> Escuchar seguidas</label><label class="f"><input type="checkbox" id="pend"> Solo sin escuchar</label></div><textarea id="txt" hidden readonly aria-label="Lista para copiar"></textarea><h2 id="t"></h2><ul id="out"></ul></main>
 <div id="bar" hidden><span id="now" role="status"></span><span id="n"></span><button id="copy" type="button">Copiar lo marcado</button></div>
 <script>
 // The card list is encrypted: its key travels only in the link, after the #, and is never sent to the server.
@@ -119,22 +120,24 @@ function save(k,s){try{localStorage.setItem(k,JSON.stringify(Array.from(s)))}cat
 var bad=load('probar-mal'),heard=load('probar-oidas');
 function esc(s){return String(s).replace(/[&<>"]/g,function(c){return{'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]})}
 function norm(s){return s.normalize('NFD').replace(/[\u0300-\u036f]/g,'').toLowerCase()}
+function kind(r){return r.v||'Canción'}
 function shown(){
   var q=norm($('q').value.trim());
-  return D.filter(function(r){return(q?norm(r.y+' '+r.s+' '+r.x).indexOf(q)>=0:r.c===cat)&&(!$('pend').checked||!heard.has(r.k)||r===cur)});
+  var v=$('voz').value;
+  return D.filter(function(r){return(!v||kind(r)===v)&&(q?norm(r.y+' '+r.s+' '+r.x).indexOf(q)>=0:v||r.c===cat)&&(!$('pend').checked||!heard.has(r.k)||r===cur)});
 }
 function row(r){
   var c=CATS[r.c],on=r===cur,play=on&&!audio.paused;
-  var d=r.d?'Canción':r.v;
+  var d=kind(r);d=d==='Canción'||d==='Grabación real'?d:'Voz: '+d;
   return '<li data-k="'+r.k+'"'+(on?' class="on"':'')+'><button class="p" type="button" style="background:'+c[1]+';color:'+c[2]+'" aria-label="'+(play?'Parar ':'Escuchar ')+esc(r.s)+'"><svg viewBox="0 0 24 24" fill="currentColor"><path d="'+(play?PAUSE:PLAY)+'"/></svg></button><div><b>'+r.y+' · '+esc(r.s)+'</b><small>'+esc(r.x)+'</small><small>'+(heard.has(r.k)?'✓ Escuchada · ':'')+'N.º '+r.n+' · '+d+(r.l?' · solo 10 segundos':'')+'</small></div><button class="m" type="button" aria-pressed="'+bad.has(r.k)+'">Mal</button>'+(on&&r.p?'<p>'+esc(r.p)+'</p>':'')+'</li>';
 }
 function count(){
   $('n').textContent=heard.size+' de '+D.length+' escuchadas, '+bad.size+(bad.size===1?' marcada':' marcadas');
 }
 function draw(){
-  $('cats').innerHTML=Object.keys(CATS).map(function(k){var c=CATS[k];return '<button type="button" data-c="'+k+'" aria-pressed="'+(k===cat&&!$('q').value)+'" style="background:'+c[1]+';color:'+c[2]+'">'+c[0]+'</button>'}).join('');
+  $('cats').innerHTML=Object.keys(CATS).map(function(k){var c=CATS[k];return '<button type="button" data-c="'+k+'" aria-pressed="'+(k===cat&&!$('q').value&&!$('voz').value)+'" style="background:'+c[1]+';color:'+c[2]+'">'+c[0]+'</button>'}).join('');
   var L=shown();
-  $('t').textContent=$('q').value.trim()?'Resultados':CATS[cat][0];
+  $('t').textContent=$('q').value.trim()?'Resultados':$('voz').value?($('voz').selectedOptions[0].textContent):CATS[cat][0];
   $('out').innerHTML=L.length?L.map(row).join(''):'<li>No queda ninguna carta aquí.</li>';
   count();
 }
@@ -185,8 +188,8 @@ $('out').onclick=function(e){
   if(b.className==='m'){bad.has(k)?bad.delete(k):bad.add(k);save('probar-mal',bad);b.setAttribute('aria-pressed',bad.has(k));count();return}
   if(r===cur&&real()&&!audio.error){if(audio.paused)audio.play();else audio.pause()}else play(r);
 };
-$('cats').onclick=function(e){var b=e.target.closest('button');if(b){cat=b.dataset.c;$('q').value='';draw()}};
-$('q').oninput=$('pend').onchange=draw;
+$('cats').onclick=function(e){var b=e.target.closest('button');if(b){cat=b.dataset.c;$('q').value=$('voz').value='';draw()}};
+$('q').oninput=$('pend').onchange=$('voz').onchange=draw;
 $('copy').onclick=function(){
   var L=D.filter(function(r){return bad.has(r.k)});
   var t=L.length?'Estas cartas suenan mal:\n'+L.map(function(r){return '- N.º '+r.n+', '+r.s+' ('+r.y+'), '+CATS[r.c][0]}).join('\n'):'He revisado '+heard.size+' cartas y no he marcado ninguna.';
@@ -204,6 +207,8 @@ function stop(t){$('intro').textContent=t}
     var k=await crypto.subtle.importKey('raw',raw,'AES-GCM',false,['decrypt']);
     D=JSON.parse(new TextDecoder().decode(await crypto.subtle.decrypt({name:'AES-GCM',iv:b.slice(0,12)},k,b.slice(12))));
   }catch(e){return stop('No se ha podido abrir la lista. Comprueba la conexión y abre otra vez el enlace del chat.')}
+  var N={};D.forEach(function(r){N[kind(r)]=(N[kind(r)]||0)+1});
+  Object.keys(N).sort(function(a,b){return N[b]-N[a]}).forEach(function(k){$('voz').add(new Option((k==='Canción'?'Canciones':k==='Grabación real'?'Grabaciones reales':'Voz: '+k)+' ('+N[k]+')',k))});
   $('main').hidden=$('bar').hidden=false;draw();
 })();
 </script></body></html>
