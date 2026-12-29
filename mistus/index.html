@@ -7,7 +7,7 @@
 <meta property="og:image" content="https://marcmisbee.github.io/cartas/mistus/icono-512.png">
 <meta name="apple-mobile-web-app-capable" content="yes"><meta name="mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-title" content="Mistu’s quizz">
 <link rel="manifest" href="app.webmanifest"><link rel="icon" href="icono-192.png"><link rel="apple-touch-icon" href="icono-192.png">
-<link rel="stylesheet" href="app.css"></head><body>
+<link rel="stylesheet" href="app.css?v=3"></head><body>
 
 <section id="home" class="scr" hidden>
   <div class="squares" aria-hidden="true"></div>
@@ -15,7 +15,8 @@
   <p class="lead">Escuchad la pista, adivinad el año y no dejéis que os roben la carta.</p>
   <div class="stack">
     <button class="main" id="resume" type="button" hidden></button>
-    <button class="main" id="new" type="button">Empezar partida</button>
+    <button class="main two" id="new" type="button">Jugar con el móvil<small>Las cartas salen solas, sin escanear</small></button>
+    <button class="two" id="newQr" type="button">Jugar con las cartas impresas<small>Escaneando el QR de cada una</small></button>
     <button id="share" type="button">Compartir con amigos</button>
     <button id="rules" type="button" data-rules>Normativas</button>
   </div>
@@ -25,12 +26,13 @@
 <section id="setup" class="scr" hidden>
   <header><button class="back" type="button" data-go="home">Volver</button></header>
   <h1>¿Quién juega?</h1>
+  <p class="note" id="deckInfo"></p>
   <div class="seg" id="kind"></div>
   <p class="note">Ponedlos en el orden en que estáis sentados, hacia la izquierda.</p>
   <div id="names"></div>
   <button id="add" type="button"></button>
-  <h2>Cartas</h2><div class="seg" id="deck"></div><p class="note" id="deckInfo"></p>
   <h2>Modo</h2><div class="seg" id="modes"></div><p class="note" id="modeInfo"></p>
+  <div id="espBox"><h2>Cartas especiales</h2><div class="seg" id="esps"></div></div>
   <p class="err" id="setupErr" role="alert"></p>
   <button class="main" id="go" type="button">Siguiente</button>
 </section>
@@ -63,6 +65,7 @@
 
 <section id="card" hidden>
   <header><button class="back" type="button" id="cardBack">Otra carta</button><b id="cardWho"></b></header>
+  <div id="score"></div>
   <iframe id="player" title="Reproductor de la pista" allow="autoplay"></iframe>
   <div id="panel"></div>
 </section>
@@ -81,5 +84,5 @@
 <dialog id="help"><h2>Normativas</h2><a class="btn" href="../reglamento.pdf" target="_blank" rel="noopener">Ver el reglamento con dibujos</a><div id="ruleText"></div><button class="main" type="button" data-close>Cerrar</button></dialog>
 
 <div id="toast" role="status" hidden></div>
-<script src="../cartas.js"></script><script src="../juego.js"></script><script src="jsqr.js"></script><script src="app.js"></script>
+<script src="../cartas.js"></script><script src="../juego.js?v=3"></script><script src="jsqr.js"></script><script src="especiales.js?v=3"></script><script src="app.js?v=3"></script>
 </body></html>
