@@ -1,6 +1,11 @@
 // Scoring rules of the game, the same as in the printed rules. No page code here, so it can be tested alone.
 var MODOS={normal:{n:'Normal',meta:10},rapida:{n:'Ronda rápida',meta:7},experto:{n:'Experto',meta:5}};
 var SIN_APUESTA=['Apuesta','Robo','Doble o nada'];
+// Marc, 29 Dec: to win you need the target or more, and 2 points over the second team.
+function ganador(E,meta){
+  var g=E.findIndex(function(e,i){return e.p>=meta&&E.every(function(o,k){return k===i||e.p-o.p>=2})});
+  return g<0?null:g;
+}
 function valor(c){return c.hueco?1+(c.que?1:0)+(c.ano?1:0):0}
 // j: {equipo, especial, hueco, que, ano, rival, rivalAcierta, ladron, fichas, segunda:{hueco,que,ano}}
 function jugada(s,j){
@@ -23,7 +28,6 @@ function jugada(s,j){
     }
     if(!m.length)m.push(t.n+' no suma');
   }
-  var g=E.findIndex(function(e){return e.p>=s.meta});
-  return{modo:s.modo,meta:s.meta,equipos:E,turno:(s.turno+1)%E.length,gana:g<0?null:g,texto:m.join('. ')+'.'};
+  return{modo:s.modo,meta:s.meta,equipos:E,turno:(s.turno+1)%E.length,gana:ganador(E,s.meta),texto:m.join('. ')+'.'};
 }
-if(typeof module!=='undefined')module.exports={jugada:jugada,valor:valor,MODOS:MODOS};
+if(typeof module!=='undefined')module.exports={jugada:jugada,ganador:ganador,valor:valor,MODOS:MODOS};

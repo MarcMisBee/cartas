@@ -48,7 +48,7 @@ function fill(sel,L,v){sel.textContent='';L.forEach(function(x){var p=mk('option
 function setup(){
   $('setup').hidden=false;$('game').hidden=true;
   $('modes').textContent='';Object.keys(MODOS).forEach(function(k){var b=mk('button',MODOS[k].n);b.type='button';press(b,k===cfg.modo);b.onclick=function(){cfg.modo=k;setup()};$('modes').appendChild(b)});
-  $('info').textContent={normal:'Gana el primero que llega a 10 puntos. Hasta 3 puntos por carta.',rapida:'Las mismas reglas, pero gana el primero que llega a 7 puntos.',experto:'Solo cuenta clavar el año exacto. Gana el primero que llega a 5. Sin especiales, fichas ni apuestas.'}[cfg.modo];
+  $('info').textContent={normal:'Gana el primero que llega a 10 puntos con 2 de ventaja. Hasta 3 puntos por carta.',rapida:'Las mismas reglas, pero basta con 7 puntos y 2 de ventaja.',experto:'Solo cuenta clavar el año exacto. Gana el primero que llega a 5 con 2 de ventaja. Sin especiales, fichas ni apuestas.'}[cfg.modo];
   $('nums').textContent='';for(var i=2;i<=8;i++)(function(i){var b=mk('button',i);b.type='button';b.style.flexBasis='11%';b.setAttribute('aria-label',i+' equipos');press(b,i===cfg.n);b.onclick=function(){read();cfg.n=i;setup()};$('nums').appendChild(b)})(i);
   $('names').textContent='';for(i=0;i<cfg.n;i++){var l=mk('label','Equipo '+(i+1)),x=mk('input');x.maxLength=20;x.placeholder='Equipo '+(i+1);x.value=cfg.names[i]||'';l.htmlFor=x.id='n'+i;$('names').appendChild(l);$('names').appendChild(x)}
 }
@@ -59,17 +59,17 @@ $('go').onclick=function(){
 };
 function fresh(){J={equipo:S.turno,especial:'',hueco:null,que:false,ano:false,rival:null,rivalAcierta:null,ladron:null,fichas:1,segunda:null};$('s2').value=''}
 function change(fn){H.push(JSON.parse(JSON.stringify(S)));fn();save();draw()}
-function adj(i,k,d){change(function(){var e=S.equipos[i];e[k]=Math.max(0,e[k]+d);var g=S.equipos.findIndex(function(e){return e.p>=S.meta});S.gana=g<0?null:g;S.texto='Corregido a mano: '+e.n+'.'})}
+function adj(i,k,d){change(function(){var e=S.equipos[i];e[k]=Math.max(0,e[k]+d);S.gana=ganador(S.equipos,S.meta);S.texto='Corregido a mano: '+e.n+'.'})}
 function draw(){
   $('setup').hidden=true;$('game').hidden=false;var ex=S.modo==='experto',E=S.equipos;
-  $('title').textContent=MODOS[S.modo].n+', a '+S.meta+' puntos';
+  $('title').textContent=MODOS[S.modo].n+', a '+S.meta+' puntos y 2 de ventaja';
   $('win').hidden=S.gana==null;$('win').textContent=S.gana==null?'':'¡Gana '+E[S.gana].n+'!';$('play').hidden=S.gana!=null;
   $('teams').textContent='';E.forEach(function(e,i){
     var d=mk('div',null,'t'+(i===S.turno&&S.gana==null?' on':''));d.appendChild(mk('b',e.n));d.appendChild(mk('strong',e.p));
     var r=mk('div',null,'bar'),f=mk('i');f.style.width=Math.min(100,e.p/S.meta*100)+'%';r.appendChild(f);d.appendChild(r);
     var a=mk('div',null,'adj');[['p','Puntos'],['f','Fichas: '+e.f]].forEach(function(k){if(k[0]==='f'&&ex)return;a.appendChild(mk('span',k[1]));[-1,1].forEach(function(v){var b=mk('button',v<0?'−':'+');b.type='button';b.setAttribute('aria-label',(v<0?'Quitar 1 de ':'Dar 1 de ')+(k[0]==='p'?'puntos':'fichas')+' a '+e.n);b.onclick=function(){adj(i,k[0],v)};a.appendChild(b)})});
     d.appendChild(a);$('teams').appendChild(d)});
-  $('said').textContent=S.texto||'';$('undo').disabled=!H.length;form();
+  $('said').textContent=(S.texto||'')+(S.gana==null&&E.some(function(e){return e.p>=S.meta})?' Falta sacar 2 puntos de ventaja para ganar.':'');$('undo').disabled=!H.length;form();
 }
 function form(){
   var ex=S.modo==='experto',E=S.equipos,e=J.especial,t=J.equipo;
