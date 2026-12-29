@@ -30,15 +30,17 @@ button:disabled{opacity:.55;cursor:default}
 #msg{margin:8px 0 0;min-height:3em;font-size:18px;line-height:1.5}
 small{font-size:14px}
 #reload{display:block;margin:8px auto 0;width:auto;aspect-ratio:auto;border-radius:999px;padding:16px 36px;font:700 20px system-ui,-apple-system,Roboto,sans-serif}
+.txt{display:inline;width:auto;aspect-ratio:auto;border-radius:8px;background:none;color:inherit;padding:10px 14px;font:inherit;text-decoration:underline}
+.sin #ring,.sin #time{visibility:hidden}
 [hidden],#reload[hidden]{display:none}
 </style></head><body><main>
 <h1 id="cat">Carta</h1>
 <button id="play" type="button" aria-label="Escuchar" disabled><svg id="ring" viewBox="0 0 100 100" aria-hidden="true"><circle class="b" cx="50" cy="50" r="48"/><circle id="arc" cx="50" cy="50" r="48" pathLength="1" stroke-dasharray="1" stroke-dashoffset="0"/></svg><svg class="ic" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path id="ico" d="M7 3v18l14-9z"/></svg></button>
 <div><p id="time">0:00</p><p id="msg" role="status"></p><button id="reload" type="button" hidden>Recargar</button><div id="ask" hidden><button id="show" class="go ghost" type="button">Revelar</button></div></div>
-<small id="credit"></small>
+<small><button id="tim" type="button" class="txt"></button><br><span id="credit"></span></small>
 </main>
 <section id="rev" hidden aria-live="polite"></section>
-<script src="cartas.js?v=c2251024"></script>
+<script src="cartas.js?v=9aab1794"></script>
 <script>
 // Each QR opens this page with a card code: ?k7wq
 var CATS={MI:['Música internacional','#2f6fed','#fff'],ME:['Música en español','#d62f2f','#fff'],BS:['Bandas sonoras','#ffd23f','#1b1722'],PE:['Películas','#1b8a4b','#fff'],HH:['Hechos históricos','#6b7280','#fff'],IN:['Inventos y cultura pop','#ff8a1f','#1b1722'],DE:['Deportes','#14b8b8','#1b1722'],SE:['Series de televisión','#7b3fb5','#fff'],AN:['Anuncios de televisión','#f06ba8','#1b1722'],VI:['Virales de internet','#a6d62b','#1b1722'],TE:['Tecnología','#1b1722','#fff']};
@@ -65,6 +67,16 @@ function show(){
 // Loud songs come down to the common level, and the last moments fade out. iPhone ignores both and plays at its own volume.
 function level(){var L=length();audio.volume=Math.max(0,Math.min(1,gain*(L?Math.min(1,Math.max(0,L-pos())/END):1)))}
 
+// The countdown (ring and seconds) is only a display. Each phone remembers whether it is on. "A ciegas" still stops at 10 s.
+function timer(set){
+  var on=1;try{if(set!==undefined)localStorage.setItem('cuenta',set);on=localStorage.getItem('cuenta')!=='0'?1:0}catch(e){if(set!==undefined)on=set}
+  document.body.classList.toggle('sin',!on);$('tim').textContent=on?'Quitar la cuenta atrás':'Poner la cuenta atrás';$('tim').onclick=function(){timer(on?0:1)};
+}
+timer();
+// A card with a real song and a recorded voice (b) uses the voice when the song can't be reached.
+function backup(then){if(!card.b)return false;card.d=0;limit=0;gain=1;from=0;$('credit').textContent='Voz: elevenlabs.io';loadSong(then);return true}
+if('serviceWorker' in navigator)navigator.serviceWorker.register('sw.js').catch(function(){});
+
 // Deezer preview links expire, so a fresh one is requested every time.
 function loadSong(then){
   if(!card.d){audio.src='voz/'+code+'.mp3';ready();if(then)then();return}
@@ -72,6 +84,7 @@ function loadSong(then){
   var timer=setTimeout(function(){end(null)},10000);
   function end(url){
     if(done)return;done=true;clearTimeout(timer);s.remove();
+    if(!url&&backup(then))return;
     if(!url){audio.removeAttribute('src');fail('No se ha podido cargar. Toca para reintentar.');return}
     audio.src=url;audio.load();ready();if(then)then();
   }
@@ -120,6 +133,7 @@ audio.onerror=function(){
   if(!audio.getAttribute('src'))return;
   audio.removeAttribute('src');
   if(card.d&&!retried){retried=true;btn.disabled=true;loadSong()}
+  else if(card.d&&backup())return;
   else fail('No se ha podido cargar. Toca para reintentar.');
 };
 
@@ -150,7 +164,7 @@ function reveal(d){
   document.querySelector('main').style.minHeight='auto';$('ask').hidden=true;$('msg').textContent='';s.hidden=false;s.scrollIntoView({behavior:'smooth'});
 }
 function unknown(){
-  btn.hidden=$('time').hidden=true;
+  btn.hidden=$('time').hidden=$('tim').hidden=true;
   $('cat').textContent=code?'No encuentro esta carta':'Escanea el QR de una carta';
   if(code){$('msg').textContent='Comprueba la conexión y recarga la página.';$('reload').hidden=false}
 }

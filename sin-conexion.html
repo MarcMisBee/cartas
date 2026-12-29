@@ -1,0 +1,31 @@
+<!DOCTYPE html>
+<html lang="es"><head><meta charset="utf-8"><title>Jugar con poca cobertura</title><meta name="viewport" content="width=device-width,initial-scale=1"><meta name="robots" content="noindex"><link rel="icon" href="data:,">
+<style>body{margin:0;background:#35204f;color:#fff;font:18px/1.5 system-ui,-apple-system,Roboto,sans-serif}main{max-width:520px;margin:0 auto;padding:40px 24px}h1{font-size:30px;line-height:1.15;margin:0 0 16px}button{font:700 18px system-ui,-apple-system,Roboto,sans-serif;border:0;border-radius:999px;padding:16px 30px;background:#ffd23f;color:#1b1722}button:disabled{opacity:.6}progress{width:100%;height:14px;margin:20px 0 4px}a{color:inherit}</style></head>
+<body><main><h1>Jugar con poca cobertura</h1>
+<p>Guarda en este móvil todas las voces, las respuestas de Revelar y el marcador. Hazlo con wifi, antes de la partida y con el mismo navegador con el que abre los QR.</p>
+<p>Las canciones vienen de Deezer y siguen necesitando conexión.</p>
+<p><button id="go" type="button">Guardar en este móvil</button></p><progress id="p" max="1" value="0" hidden></progress><p id="m" role="status"></p>
+<p><a href="marcador.html">Ir al marcador</a></p></main>
+<script src="cartas.js"></script><script>
+var $=function(i){return document.getElementById(i)},L=[];
+Object.keys(CARTAS).forEach(function(c){var o=CARTAS[c];if(o.r)L.push('r/'+c+'.txt');if(!o.t&&(!o.d||o.b))L.push('voz/'+c+'.mp3')});
+var url=function(p){return new URL(p,location.href).href},V='ebb2128d';
+if(!('caches' in window)||!('serviceWorker' in navigator)){$('go').disabled=true;$('m').textContent='Este navegador no permite guardar. Prueba con Safari o Chrome, fuera del modo privado.'}
+else{navigator.serviceWorker.register('sw.js').catch(function(){});caches.open('voz').then(function(c){return c.match(url('listo'))}).then(function(r){return r?r.text():''}).then(function(t){if(t)$('m').textContent=t===V?'Ya está todo guardado en este móvil.':'Hay audios nuevos. Vuelve a guardar para tenerlos.'}).catch(function(){})}
+$('go').onclick=function(){
+  $('go').disabled=true;$('p').hidden=false;if(navigator.storage&&navigator.storage.persist)navigator.storage.persist();
+  var n=0,bad=0,i=0;
+  caches.delete('voz').then(function(){return caches.open('voz')}).then(function(c){
+    function next(){
+      if(i>=L.length)return Promise.resolve();
+      var p=L[i++];
+      return fetch(p+'?'+V).then(function(r){if(!r.ok)throw 0;return c.put(url(p),r)}).catch(function(){bad++}).then(function(){n++;$('p').value=n/L.length;$('m').textContent='Guardando '+n+' de '+L.length+'…';return next()});
+    }
+    return Promise.all([next(),next(),next(),next(),next(),next()]).then(function(){
+      $('go').disabled=false;
+      if(bad){$('m').textContent='Faltan '+bad+' archivos. Toca otra vez para reintentar.';return}
+      return c.put(url('listo'),new Response(V)).then(function(){$('m').textContent='Listo. Ya puedes jugar sin cobertura con las voces, Revelar y el marcador.'});
+    });
+  }).catch(function(){$('go').disabled=false;$('m').textContent='No se ha podido guardar. Puede que falte espacio en el móvil.'});
+};
+</script></body></html>

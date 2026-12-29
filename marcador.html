@@ -37,7 +37,7 @@ label{display:block;margin:12px 0 6px;font-weight:600}#said{min-height:1.5em;mar
 <button class="main" id="ok" type="button">Apuntar</button></div>
 <p id="said" role="status"></p><div class="low"><button id="undo" type="button">Deshacer</button><button id="new" type="button">Nueva partida</button></div>
 <p>Apuntad siempre con el mismo móvil: la partida se guarda en él.</p></section>
-</main><script src="juego.js"></script><script>
+<p style="text-align:center;margin:28px 0"><a href="sin-conexion.html" style="color:inherit">Jugar con poca cobertura</a></p></main><script src="juego.js"></script><script>
 var $=function(i){return document.getElementById(i)},KEY='marcador',ESP=['Apuesta','Robo','Doble o nada','Regalo envenenado','Rivalidad','Todos juegan','El más rápido','Intercambio','Contrarreloj','A ciegas'];
 var S=null,H=[],J={},cfg={modo:'normal',n:4,names:[]};
 try{var o=JSON.parse(localStorage.getItem(KEY)||'null');if(o){S=o.S;H=o.H||[]}}catch(e){}
