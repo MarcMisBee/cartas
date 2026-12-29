@@ -6,7 +6,7 @@ const TEAMC=['#ffd23f','#14b8b8','#f06ba8','#a6d62b','#ff8a1f','#6f9cff','#ff6b6
 const REGLA={
   'Rivalidad':'Elige un rival. Los dos escribís un año antes de colocarla, y el más cercano gana 1 ficha.',
   'Todos juegan':'Todos escriben un año antes de colocarla. El más cercano gana 1 ficha.',
-  'El más rápido':'El primer equipo que diga bien qué es gana 1 ficha. Quien tiene el turno solo suma ese punto si fue el primero.',
+  'El más rápido':'El primer equipo que diga bien qué es gana 1 ficha.',
   'Apuesta':'Apuesta fichas antes de escuchar. Si aciertas el hueco, ganas otras tantas. Si fallas, las pierdes.',
   'Regalo envenenado':'Elige qué equipo la juega en su propia línea. La carta y los puntos son para él.',
   'Robo':'Si fallas, se la queda el primer equipo que la haya colocado bien en su línea, y suma 1 punto.',
@@ -96,7 +96,7 @@ function setup(){
   $('deckInfo').textContent=cfg.deck==='qr'?'Escaneáis el QR de cada carta con la cámara.':'El móvil saca las cartas y lleva la línea de años de cada equipo. No hay cartas especiales.';
   seg($('modes'),Object.keys(MODOS).map(k=>[k,MODOS[k].n]),cfg.modo,k=>{cfg.modo=k;setup()});
   const m=MODOS[cfg.modo].meta;
-  $('modeInfo').textContent=cfg.modo==='experto'?`Solo cuenta clavar el año exacto. Gana quien llega a ${m} con 2 de ventaja.`:`Hasta 3 puntos por carta. Gana quien llega a ${m} con 2 de ventaja.`;
+  $('modeInfo').textContent=cfg.modo==='experto'?`Solo cuenta clavar el año exacto. Gana quien llega a ${m} con 2 de ventaja.`:`Cada carta bien colocada vale 1 punto. Gana quien llega a ${m} con 2 de ventaja.`;
   $('setupErr').textContent='';
 }
 $('add').onclick=()=>{cfg.names.push(['','']);setup();const L=$('names').querySelectorAll('.team');L[L.length-1].querySelector('input').focus()};
@@ -167,7 +167,7 @@ async function draw(used){
 }
 async function openCard(code,again){
   if(!again&&!digital()&&S.used.includes(code))toast('Ojo, esta carta ya ha salido en esta partida.');
-  P={code,cat:CARTAS[code].c,ans:null,esp:'',stage:'listen',equipo:S.turno,que:false,ano:false,rival:null,fichas:1,gf:[],gap:null,seen:false};
+  P={code,cat:CARTAS[code].c,ans:null,esp:'',stage:'listen',equipo:S.turno,ano:false,rival:null,fichas:1,gf:[],gap:null,seen:false};
   try{P.ans=await answer(code)}catch{if(digital())throw 0}
   if(P.ans&&P.ans.e&&!S.doble&&S.modo!=='experto'&&!digital())P.esp=P.ans.e;
   S.card=code;save();show('card');
@@ -230,19 +230,23 @@ function panel(){
   const si=P.stage==='si',robo=P.stage==='robo';
   b.append(el('h2',si?'Punto para '+name:robo?'¿Quién ha robado la carta a '+name+'?':name+' no suma'));
   if(si){
-    const g=el('div',null,'chips');[['que','Ha dicho qué es, +1'],['ano','Ha clavado el año, +1']].forEach(([k,t])=>g.append(press(el('button',t,'',()=>{P[k]=!P[k];again()}),P[k])));b.append(g);
     if(P.esp==='Intercambio')b.append(el('p','Ahora cambia una carta de tu línea por una de otro equipo.','note'));
   }
   if(robo)b.append(chips(P.esp==='Robo'?'Suma 1 punto y se queda la carta.':E[P.equipo].p?'Se queda la carta y le quita 1 punto.':'Se queda la carta. '+name+' está a 0 y no pierde nada.',others(P.esp!=='Robo').map(([e,i])=>[i,e.n]),P.rival,i=>{P.rival=i;again()}));
   else if(canBet()&&others(true).length)b.append(chips(si?'¿Alguien apostó en contra? Su punto pasa a '+name+'.':'¿Alguien apostó y también falló? Pierde 1 punto.',[[null,'Nadie']].concat(others(true).map(([e,i])=>[i,e.n])),P.rival,i=>{P.rival=i;again()}));
   if(FICHAS.includes(P.esp))b.append(chips('¿Quién gana 1 ficha?'+(P.esp==='El más rápido'?'':' Si hay empate, marcad a todos.'),E.map((e,i)=>[i,e.n]),P.gf,i=>{P.gf=P.gf.includes(i)?P.gf.filter(x=>x!==i):P.esp==='El más rápido'?[i]:P.gf.concat(i);again()}));
-  const row=el('div',null,'three'),back=el('button','Atrás','',()=>{P.stage='choose';P.rival=null;P.que=P.ano=false;P.gf=[];again()});
+  const row=el('div',null,'three'),back=el('button','Atrás','',()=>{P.stage='choose';P.rival=null;P.gf=[];again()});
   if(P.esp==='Doble o nada'&&si&&!S.doble){
     row.append(el('button','Se planta','main',()=>finish(true)),el('button','Arriesga con otra','nop',risk));back.className='wide';row.append(back);b.append(row);return;
   }
   const ok=el('button','Apuntar','main',()=>finish(si));ok.disabled=robo&&P.rival==null;row.append(back,ok);b.append(row);
 }
-function go(k){P.stage=k;P.rival=null;P.que=P.ano=false;P.gf=[];sound(k==='si');quiet();panel();$('panel').scrollTop=0}
+// Marc, 29 Dec: a card in its place is 1 point, with nothing extra for the title or the year.
+// When there is nothing more to ask (no bets possible, no tokens), one tap is enough.
+function go(k){P.stage=k;P.rival=null;P.gf=[];sound(k==='si');quiet();
+  const ask=k==='robo'||(canBet()&&others(true).length)||FICHAS.includes(P.esp)||(k==='si'&&(P.esp==='Intercambio'||P.esp==='Doble o nada'&&!S.doble));
+  if(!ask)return finish(k==='si');
+  panel();$('panel').scrollTop=0}
 function quiet(){try{$('player').contentWindow.audio.pause()}catch{}}
 function reveal(){
   P.seen=true;P.stage='choose';quiet();
@@ -256,11 +260,11 @@ function solution(){
   d.append(t);if(digital()&&P.hit!=null)d.append(el('p',P.hit?'Hueco correcto.':'Hueco equivocado.'));return d;
 }
 // "Doble o nada": the first card waits, and both are scored together after the second.
-function risk(){snap();S.doble={que:P.que,ano:P.ano};S.used.push(P.code);S.card=null;S.texto='Primera carta acertada. Si aciertas la segunda, te llevas las dos.';save();P=null;show('turn')}
+function risk(){snap();S.doble=1;S.used.push(P.code);S.card=null;S.texto='Primera carta acertada. Si aciertas la segunda, te llevas las dos.';save();P=null;show('turn')}
 function finish(hueco){
   snap();
-  const robo=P.stage==='robo',D=S.doble,j={equipo:P.equipo,especial:D?'Doble o nada':P.esp,hueco,que:P.que,ano:P.ano,rival:null,rivalAcierta:false,ladron:null,fichas:P.esp==='Apuesta'?P.fichas:0,segunda:null};
-  if(D){j.hueco=true;j.que=D.que;j.ano=D.ano;j.segunda={hueco,que:P.que,ano:P.ano}}
+  const robo=P.stage==='robo',D=S.doble,j={equipo:P.equipo,especial:D?'Doble o nada':P.esp,hueco,que:false,ano:P.ano,rival:null,rivalAcierta:false,ladron:null,fichas:P.esp==='Apuesta'?P.fichas:0,segunda:null};
+  if(D){j.hueco=true;j.segunda={hueco}}
   else if(robo&&P.esp==='Robo')j.ladron=P.rival;
   else{j.rival=P.rival;j.rivalAcierta=robo}
   const r=jugada(S,j);
