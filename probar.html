@@ -123,7 +123,7 @@ function kind(r){return r.v||'Canción'}
 function shown(){
   var q=norm($('q').value.trim());
   var v=$('voz').value;
-  return D.filter(function(r){return(!v||kind(r)===v)&&(q?norm(r.y+' '+r.s+' '+r.x).indexOf(q)>=0:v||r.c===cat)&&(!$('pend').checked||!heard.has(r.k)||r===cur)});
+  return D.filter(function(r){return(!v||(v==='*'?r.t:kind(r)===v))&&(q?norm(r.y+' '+r.s+' '+r.x).indexOf(q)>=0:v||r.c===cat)&&(!$('pend').checked||!heard.has(r.k)||r===cur)});
 }
 function row(r){
   var c=CATS[r.c],on=r===cur,play=on&&!audio.paused;
@@ -197,7 +197,7 @@ $('copy').onclick=function(){
 };
 function stop(t){$('intro').textContent=t}
 (async function(){
-  var key=location.hash.slice(1);
+  var key=location.hash.slice(1).split('&'),tanda=key[1]==='tanda';key=key[0];
   try{if(key)localStorage.setItem('probar-clave',key);else key=localStorage.getItem('probar-clave')||''}catch(e){}
   if(!key)return stop('Abre esta página con el enlace completo que tienes en el chat.');
   try{
@@ -206,8 +206,10 @@ function stop(t){$('intro').textContent=t}
     var k=await crypto.subtle.importKey('raw',raw,'AES-GCM',false,['decrypt']);
     D=JSON.parse(new TextDecoder().decode(await crypto.subtle.decrypt({name:'AES-GCM',iv:b.slice(0,12)},k,b.slice(12))));
   }catch(e){return stop('No se ha podido abrir la lista. Comprueba la conexión y abre otra vez el enlace del chat.')}
+  $('voz').add(new Option('Tanda nueva para escuchar ('+D.filter(function(r){return r.t}).length+')','*'));
   var N={};D.forEach(function(r){N[kind(r)]=(N[kind(r)]||0)+1});
   Object.keys(N).sort(function(a,b){return N[b]-N[a]}).forEach(function(k){$('voz').add(new Option((k==='Canción'?'Canciones':k==='Grabación real'?'Grabaciones reales':'Voz: '+k)+' ('+N[k]+')',k))});
+  if(tanda)$('voz').value='*';
   $('main').hidden=$('bar').hidden=false;draw();
 })();
 </script></body></html>
