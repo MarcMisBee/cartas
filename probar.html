@@ -32,10 +32,21 @@ li p{margin:0;font-size:15px;grid-column:1/-1}
 #bar button{min-height:44px;border:0;border-radius:10px;padding:0 16px;font:600 15px system-ui,sans-serif;background:#ffd23f;color:#1b1722;cursor:pointer}
 #n{flex:1 1 150px}#now{flex:1 1 100%;font-size:15px}
 #txt{width:100%;min-height:120px;font:16px system-ui,sans-serif;margin-top:12px}
+details{border:2px solid var(--line);border-radius:10px;padding:0 14px;margin-bottom:14px;max-width:70ch}summary{min-height:44px;padding:10px 0;font-weight:600;cursor:pointer}details ol{padding-left:1.3em}details li{display:list-item;border:0;padding:4px 0}details p,details li{font-size:16px}details li::marker{font-weight:600}details ol{list-style:decimal;display:block}
 [hidden]{display:none!important}
 </style></head><body>
 <header><h1>Probar las cartas</h1><p id="intro">Dale al play de cada carta. Si algo suena mal o no es lo que toca, pulsa «Mal». Al final, copia la lista y pégala en el chat.</p><div id="cats"></div></header>
-<main id="main" hidden><div class="tools"><input id="q" type="search" placeholder="Buscar título, artista o año" aria-label="Buscar una carta"><label class="f"><input type="checkbox" id="seg"> Escuchar seguidas</label><label class="f"><input type="checkbox" id="pend"> Solo sin escuchar</label></div><textarea id="txt" hidden readonly aria-label="Lista para copiar"></textarea><h2 id="t"></h2><ul id="out"></ul></main>
+<main id="main" hidden><details id="regla"><summary>Cómo preparar el mazo: 4 normales por 1 especial</summary>
+<p>El mazo de cada partida lleva <b>4 cartas normales por cada especial</b>, o sea, un 20 % de especiales. Las 636 cartas se conservan: las que no entran quedan en la reserva para otras partidas.</p>
+<ol>
+<li>Separa las especiales, que son las que llevan una regla escrita debajo del QR. Ordénalas por tipo.</li>
+<li>Para un mazo de 100 cartas, coge 80 normales al azar, mezclando categorías, y estas 20 especiales: 3 de Rivalidad, 3 de El más rápido, 3 de Todos juegan, 2 de Contrarreloj, 2 de A ciegas, 2 de Apuesta, 2 de Regalo envenenado, 1 de Doble o nada, 1 de Robo y 1 de Intercambio.</li>
+<li>Con el QR hacia arriba, para no ver los años, haz 20 montones de 4 normales. Mete una especial en medio de cada montón, nunca arriba ni abajo.</li>
+<li>Pon los montones uno encima de otro y no vuelvas a barajar. Así nunca salen dos especiales seguidas.</li>
+<li>Al terminar, aparta las cartas usadas. En la siguiente partida, coge las especiales de la reserva. Cuando no queden bastantes de un tipo, recupera las usadas de ese tipo.</li>
+</ol>
+<p>Si queréis un mazo de otro tamaño, mantened la proporción. Doble o nada, Robo e Intercambio son las más potentes, porque mueven cartas ya ganadas o las dan a otro jugador: poned como mucho una de cada tipo por cada 100 cartas y, en un mazo de 50, solo una de las tres.</p>
+</details><div class="tools"><input id="q" type="search" placeholder="Buscar título, artista o año" aria-label="Buscar una carta"><label class="f"><input type="checkbox" id="seg"> Escuchar seguidas</label><label class="f"><input type="checkbox" id="pend"> Solo sin escuchar</label></div><textarea id="txt" hidden readonly aria-label="Lista para copiar"></textarea><h2 id="t"></h2><ul id="out"></ul></main>
 <div id="bar" hidden><span id="now" role="status"></span><span id="n"></span><button id="copy" type="button">Copiar lo marcado</button></div>
 <script>
 // The card list is encrypted: its key travels only in the link, after the #, and is never sent to the server.
