@@ -32,11 +32,50 @@ li p{margin:0;font-size:15px;grid-column:1/-1}
 #bar button{min-height:44px;border:0;border-radius:10px;padding:0 16px;font:600 15px system-ui,sans-serif;background:#ffd23f;color:#1b1722;cursor:pointer}
 #n{flex:1 1 150px}#now{flex:1 1 100%;font-size:15px}
 #txt{width:100%;min-height:120px;font:16px system-ui,sans-serif;margin-top:12px}
-details{border:2px solid var(--line);border-radius:10px;padding:0 14px;margin-bottom:14px;max-width:70ch}summary{min-height:44px;padding:10px 0;font-weight:600;cursor:pointer}details ol{padding-left:1.3em}details li{display:list-item;border:0;padding:4px 0}details p,details li{font-size:16px}details li::marker{font-weight:600}details ol{list-style:decimal;display:block}
+details{border:2px solid var(--line);border-radius:10px;padding:0 14px;margin-bottom:14px;max-width:70ch}summary{min-height:44px;padding:10px 0;font-weight:600;cursor:pointer}details ol,details ul{padding-left:1.3em;margin:0 0 10px}details li{display:list-item;border:0;padding:4px 0}details p,details li{font-size:16px}details li::marker{font-weight:600}details ol{list-style:decimal;display:block}details ul{list-style:disc;display:block}
 [hidden]{display:none!important}
 </style></head><body>
 <header><h1>Probar las cartas</h1><p id="intro">Dale al play de cada carta. Si algo suena mal o no es lo que toca, pulsa «Mal». Al final, copia la lista y pégala en el chat.</p><div id="cats"></div></header>
-<main id="main" hidden><details id="regla"><summary>Cómo preparar el mazo: 4 normales por 1 especial</summary>
+<main id="main" hidden><details id="partida"><summary>Cómo se juega y cómo se gana: a 10 puntos</summary>
+<p><b>Gana quien llega primero a 10 puntos.</b> Se juega de 4 a 8 personas. Si sois 6 u 8, podéis ir por parejas: cada pareja juega como un solo jugador.</p>
+<p><b>Para empezar</b></p>
+<ol>
+<li>Prepara el mazo con 4 cartas normales por cada especial, como se explica en el apartado del mazo.</li>
+<li>Da a cada jugador o pareja 1 carta normal de la reserva. Se pone delante con el año a la vista: es el principio de su línea temporal. Esta carta inicial no da punto, y nunca se pierde ni se cambia.</li>
+<li>Da a cada jugador o pareja 2 fichas. Sirven monedas o garbanzos. Deja un montón de fichas en el centro.</li>
+<li>Empieza quien tenga la carta inicial más antigua. Si hay empate, empieza el más joven de los empatados. Después se sigue hacia la izquierda.</li>
+</ol>
+<p><b>En tu turno</b></p>
+<ol>
+<li>Roba la carta de arriba del mazo sin mirar el dorso, donde está el año. Si es especial, lee su regla en voz alta.</li>
+<li>Escanea el QR con la cámara del móvil y escuchad el audio.</li>
+<li>Coloca la carta en tu línea temporal, sin girarla: antes, después o entre las que ya tienes, de la más antigua a la más nueva.</li>
+<li>Gírala. Si el año encaja, has acertado: la carta se queda en tu línea y vale 1 punto. Si no encaja, has fallado y la carta se descarta.</li>
+</ol>
+<p>Si dos cartas son del mismo año, vale ponerla a cualquiera de los dos lados.</p>
+<p><b>Los puntos</b></p>
+<ul>
+<li>Tus puntos son las cartas de tu línea sin contar la inicial. Con 10 cartas ganadas más la inicial, 11 en total, has ganado.</li>
+<li>La partida termina en cuanto alguien llega a 10, aunque no sea su turno.</li>
+<li>Si una especial te da o te quita una carta, ganas o pierdes ese punto.</li>
+<li>Si se acaba el mazo, prepara otro igual con cartas de la reserva y seguid.</li>
+</ul>
+<p><b>Las fichas</b></p>
+<p>Se ganan y se apuestan solo con las cartas especiales. No son puntos y no se cambian por cartas.</p>
+<p><b>Las cartas especiales</b></p>
+<p>Se juegan como una carta normal, más lo que dice su regla:</p>
+<ul>
+<li><b>Rivalidad y Todos juegan:</b> antes de colocar la carta, los que participan escriben un año. En Rivalidad son el jugador del turno y el rival que elija. Al girarla, el más cercano gana 1 ficha. Si empatan, 1 ficha para cada uno.</li>
+<li><b>El más rápido:</b> cada uno puede decir una sola respuesta. Al girar la carta, gana 1 ficha el primero que dijo bien qué era.</li>
+<li><b>Apuesta:</b> apuesta antes de escuchar, de 1 a 3 fichas y nunca más de las que tienes. Si aciertas, recuperas las apostadas y ganas otras tantas. Si fallas, las pierdes. Sin fichas, se juega como una carta normal.</li>
+<li><b>Regalo envenenado:</b> el jugador que elijas la coloca en su propia línea. Si acierta, la carta y el punto son suyos. Si falla, se descarta.</li>
+<li><b>Robo:</b> cuando la hayas colocado y antes de girarla, los demás dicen por turno, hacia la izquierda, dónde la pondrían en su línea. Si fallas, se la queda el primero que haya acertado, y el punto es suyo.</li>
+<li><b>Doble o nada:</b> si aciertas, puedes parar y quedarte la carta, o jugar la siguiente del mazo. Si aciertas también la segunda, te quedas las dos. Si la fallas, pierdes esas dos cartas, pero ninguna de las que ya tenías.</li>
+<li><b>Intercambio:</b> si aciertas, cambia una carta ganada tuya por una carta ganada de otro jugador. Cada uno coloca la nueva en el sitio que le toca por año. Los puntos no cambian. Si nadie más tiene cartas ganadas, no hay cambio.</li>
+<li><b>Contrarreloj:</b> si se te acaba el tiempo, cuenta como fallo.</li>
+<li><b>A ciegas:</b> se juega como dice la carta.</li>
+</ul>
+</details><details id="regla"><summary>Cómo preparar el mazo: 4 normales por 1 especial</summary>
 <p>El mazo de cada partida lleva <b>4 cartas normales por cada especial</b>, o sea, un 20 % de especiales. Las 636 cartas se conservan: las que no entran quedan en la reserva para otras partidas.</p>
 <ol>
 <li>Separa las especiales, que son las que llevan una regla escrita debajo del QR. Ordénalas por tipo.</li>
