@@ -95,15 +95,24 @@ function setup(){
   $('deckInfo').textContent=cfg.deck==='qr'?'Con las cartas impresas: escaneáis el QR de cada una.':'Solo con el móvil: las cartas salen al azar y suenan solas, sin escanear nada.';
   const esp=cfg.deck==='app'&&cfg.modo!=='experto';$('espBox').hidden=!esp;
   seg($('esps'),[[true,'Con especiales'],[false,'Sin especiales']],cfg.esp!==false,k=>{cfg.esp=k;setup()});
+  // Marc, 30 Dec: each game is played with the categories the group chooses. The phone remembers them.
+  $('catBox').hidden=cfg.deck!=='app';$('cats').textContent='';const on=elegidas();
+  Object.keys(CATS).forEach(k=>{const b=press(el('button',CATS[k][0],'',()=>{cfg.cats=on.includes(k)?on.filter(x=>x!==k):on.concat(k);setup()}),on.includes(k));if(on.includes(k)){b.style.background=b.style.borderColor=CATS[k][1];b.style.color=CATS[k][2]}$('cats').append(b)});
+  const n=Object.keys(CARTAS).filter(c=>on.includes(CARTAS[c].c)).length;
+  $('catInfo').textContent=!on.length?'Elige al menos una categoría.':on.length===11?`Todas: ${n} cartas. Toca las que no queráis para quitarlas.`:`${on.length} de 11 categorías, ${n} cartas.`;
+  $('allCats').hidden=on.length===11;
   seg($('modes'),Object.keys(MODOS).map(k=>[k,MODOS[k].n]),cfg.modo,k=>{cfg.modo=k;setup()});
   const m=MODOS[cfg.modo].meta;
   $('modeInfo').textContent=cfg.modo==='experto'?`Solo cuenta clavar el año exacto. Gana quien llega a ${m} con 2 de ventaja.`:`Cada carta bien colocada vale 1 punto. Gana quien llega a ${m} con 2 de ventaja.`;
   $('setupErr').textContent='';
 }
+const elegidas=()=>cfg.cats||Object.keys(CATS);
+$('allCats').onclick=()=>{cfg.cats=null;setup()};
 $('add').onclick=()=>{cfg.names.push(['','']);setup();const L=$('names').querySelectorAll('.team');L[L.length-1].querySelector('input').focus()};
 $('go').onclick=()=>{
   const N=cfg.names.map(nombre),dup=N.find((n,i)=>N.findIndex(x=>x.toLowerCase()===n.toLowerCase())!==i);
   if(dup){$('setupErr').textContent='Hay dos equipos que se llaman '+dup+'. Cambia uno para no confundirlos.';return}
+  if(cfg.deck==='app'&&!elegidas().length){$('setupErr').textContent='Elige al menos una categoría para jugar.';return}
   put(CFG,cfg);show('first');
 };
 function first(){
@@ -116,11 +125,11 @@ async function begin(t){
   const ex=cfg.modo==='experto',E=cfg.names.map((n,i)=>({n:nombre(n,i),p:0,f:ex||(cfg.deck==='app'&&cfg.esp===false)?0:2,line:[]})),used=[];
   if(cfg.deck==='app'&&!ex){
     document.querySelectorAll('#first button').forEach(b=>b.disabled=true);
-    try{for(const e of E){const c=draw(used,'');used.push(c);const a=await answer(c);e.line.push({y:+a.y,c:CARTAS[c].c,i:1})}}
+    try{for(const e of E){const c=draw(used,'',elegidas());used.push(c);const a=await answer(c);e.line.push({y:+a.y,c:CARTAS[c].c,i:1})}}
     catch{toast('No hay conexión para sacar las cartas. Prueba otra vez.');show('first');document.querySelectorAll('#first button').forEach(b=>b.disabled=false);return}
     document.querySelectorAll('#first button').forEach(b=>b.disabled=false);
   }
-  S={modo:cfg.modo,meta:MODOS[cfg.modo].meta,deck:cfg.deck,esp:cfg.esp!==false,equipos:E,turno:t,gana:null,texto:'',used,log:[],card:null,doble:null};H=[];P=null;save();if(digital())await next();else show('turn');
+  S={modo:cfg.modo,meta:MODOS[cfg.modo].meta,deck:cfg.deck,esp:cfg.esp!==false,cats:elegidas(),equipos:E,turno:t,gana:null,texto:'',used,log:[],card:null,doble:null};H=[];P=null;save();if(digital())await next();else show('turn');
   if(navigator.storage&&navigator.storage.persist)navigator.storage.persist().catch(()=>{});
 }
 
@@ -153,7 +162,7 @@ $('scan').onclick=async()=>{
 // Playing with the phone only: deals the next card and starts it.
 async function next(){
   const n=S.used.length-S.equipos.length,esp=S.esp&&S.modo!=='experto'&&!S.doble&&!S.ultEsp&&n>=1&&Math.random()<.25;
-  try{await openCard(draw(S.used,esp?tipo():''))}catch{show('turn');toast('No hay conexión para sacar la carta. Prueba otra vez.')}
+  try{await openCard(draw(S.used,esp?tipo():'',S.cats))}catch{show('turn');toast('No hay conexión para sacar la carta. Prueba otra vez.')}
 }
 
 /* ---------- Cards ---------- */
@@ -166,11 +175,18 @@ const TIPO={};Object.keys(ESPECIALES).forEach(t=>ESPECIALES[t].split(' ').forEac
 // How many of each special go in a deck of 100 cards, as in the rules.
 const PESO={'Rivalidad':3,'El más rápido':3,'Todos juegan':3,'Contrarreloj':2,'A ciegas':2,'Apuesta':2,'Regalo envenenado':2,'Doble o nada':1,'Robo':1,'Intercambio':1};
 const azar=L=>L[Math.floor(Math.random()*L.length)];
-const tipo=()=>azar(Object.keys(PESO).flatMap(t=>Array(PESO[t]).fill(t)));
-function draw(used,t){
-  const all=Object.keys(CARTAS).filter(c=>CARTAS[c].r&&(TIPO[c]||'')===t);let L=all.filter(c=>!used.includes(c));if(!L.length)L=all;
-  // Categories take turns by chance, so music does not fill half of the game.
-  const k=azar([...new Set(L.map(c=>CARTAS[c].c))]);return azar(L.filter(c=>CARTAS[c].c===k));
+const mazo=(t,cats)=>Object.keys(CARTAS).filter(c=>CARTAS[c].r&&(TIPO[c]||'')===t&&(!cats||cats.includes(CARTAS[c].c)));
+// Only kinds that still have cards in the chosen categories. With none left, a normal card comes out.
+const tipo=()=>azar(Object.keys(PESO).filter(t=>mazo(t,S.cats).some(c=>!S.used.includes(c))).flatMap(t=>Array(PESO[t]).fill(t)))||'';
+// Cards from earlier games wait until the rest have come out.
+const VISTAS='mistus-vistas';let vistas=S?[...S.used]:[];try{vistas=JSON.parse(localStorage.getItem(VISTAS))||vistas}catch{}
+function draw(used,t,cats){
+  const all=mazo(t,cats),left=all.filter(c=>!used.includes(c)),fresh=left.filter(c=>!vistas.includes(c));
+  if(!fresh.length)vistas=vistas.filter(c=>!all.includes(c));
+  const L=fresh.length?fresh:left.length?left:all;
+  // Every chosen category has the same chance, so music does not fill half of the game.
+  const k=azar([...new Set(L.map(c=>CARTAS[c].c))]),card=azar(L.filter(c=>CARTAS[c].c===k));
+  vistas.push(card);put(VISTAS,vistas);return card;
 }
 async function openCard(code,again){
   if(!again&&!digital()&&S.used.includes(code))toast('Ojo, esta carta ya ha salido en esta partida.');

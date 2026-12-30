@@ -7,7 +7,7 @@
 <meta property="og:image" content="https://marcmisbee.github.io/cartas/mistus/icono-512.png">
 <meta name="apple-mobile-web-app-capable" content="yes"><meta name="mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-title" content="Mistu’s quizz">
 <link rel="manifest" href="app.webmanifest"><link rel="icon" href="icono-192.png"><link rel="apple-touch-icon" href="icono-192.png">
-<link rel="stylesheet" href="app.css?v=3"></head><body>
+<link rel="stylesheet" href="app.css?v=4"></head><body>
 
 <section id="home" class="scr" hidden>
   <div class="squares" aria-hidden="true"></div>
@@ -31,6 +31,7 @@
   <p class="note">Ponedlos en el orden en que estáis sentados, hacia la izquierda.</p>
   <div id="names"></div>
   <button id="add" type="button"></button>
+  <div id="catBox"><h2>Categorías</h2><p class="note" id="catInfo" role="status"></p><div class="chips" id="cats"></div><button class="back" id="allCats" type="button">Poner todas</button></div>
   <h2>Modo</h2><div class="seg" id="modes"></div><p class="note" id="modeInfo"></p>
   <div id="espBox"><h2>Cartas especiales</h2><div class="seg" id="esps"></div></div>
   <p class="err" id="setupErr" role="alert"></p>
@@ -84,5 +85,5 @@
 <dialog id="help"><h2>Normativas</h2><a class="btn" href="../reglamento.pdf" target="_blank" rel="noopener">Ver el reglamento con dibujos</a><div id="ruleText"></div><button class="main" type="button" data-close>Cerrar</button></dialog>
 
 <div id="toast" role="status" hidden></div>
-<script src="../cartas.js"></script><script src="../juego.js?v=3"></script><script src="jsqr.js"></script><script src="especiales.js?v=3"></script><script src="app.js?v=3"></script>
+<script src="../cartas.js"></script><script src="../juego.js?v=4"></script><script src="jsqr.js"></script><script src="especiales.js?v=4"></script><script src="app.js?v=4"></script>
 </body></html>

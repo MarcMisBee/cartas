@@ -80,3 +80,4 @@ a.btn:not([hidden]){text-decoration:none;margin-bottom:14px;display:grid;place-i
 #score{display:flex;gap:6px;overflow-x:auto;padding:0 18px 10px;flex:none}#score span{flex:none;white-space:nowrap;background:var(--deep);border-radius:9px;padding:5px 10px;font-size:15px}#score .on{background:#fff;color:var(--dark)}
 .ys{display:grid;grid-template-columns:repeat(auto-fill,minmax(130px,1fr));gap:10px}.ys label{font-size:15px;display:grid;gap:4px;overflow-wrap:anywhere}
 .years button:disabled{opacity:.25}
+#catBox .note{margin:6px 0 10px}#cats button[aria-pressed=false]{color:var(--dim);border-style:dashed;text-decoration:line-through}
