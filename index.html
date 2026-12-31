@@ -33,6 +33,7 @@ button:disabled{opacity:.55;cursor:default}
 #msg{margin:8px 0 0;min-height:3em;font-size:18px;line-height:1.5}
 small{font-size:14px}
 #reload{display:block;margin:8px auto 0;width:auto;aspect-ratio:auto;border-radius:999px;padding:16px 36px;font:700 20px system-ui,-apple-system,Roboto,sans-serif}
+.lnk{display:block;color:inherit;font-weight:700;font-size:20px;padding:12px}
 .txt{display:inline;width:auto;aspect-ratio:auto;border-radius:8px;background:none;color:inherit;padding:10px 14px;font:inherit;text-decoration:underline}
 .sin #ring,.sin #time{visibility:hidden}
 [hidden],#reload[hidden]{display:none}
@@ -43,7 +44,7 @@ small{font-size:14px}
 <small><button id="tim" type="button" class="txt"></button><br><span id="credit"></span></small>
 </main>
 <section id="rev" hidden aria-live="polite"></section>
-<script src="cartas.js?v=dccdd863"></script>
+<script src="cartas.js?v=06b308a8"></script>
 <script>
 // Each QR opens this page with a card code: ?k7wq
 var CATS={MI:['Música internacional','#2f6fed','#fff'],ME:['Música en español','#d62f2f','#fff'],BS:['Bandas sonoras','#ffd23f','#1b1722'],PE:['Películas','#1b8a4b','#fff'],HH:['Hechos históricos','#6b7280','#fff'],IN:['Inventos y cultura pop','#ff8a1f','#1b1722'],DE:['Deportes','#14b8b8','#1b1722'],SE:['Series de televisión','#7b3fb5','#fff'],AN:['Anuncios de televisión','#f06ba8','#1b1722'],VI:['Virales de internet','#a6d62b','#1b1722'],TE:['Tecnología','#1b1722','#fff'],MC:['Música en catalán','#8b5a2b','#fff']};
@@ -164,7 +165,7 @@ function reveal(d){
   if(card&&card.c==='AN'){var yt=el('a','Ver el anuncio en YouTube');yt.href='https://www.youtube.com/results?search_query='+encodeURIComponent('anuncio '+d.s+' '+d.x+' '+d.y);yt.target='_blank';yt.rel='noopener';s.appendChild(el('p')).appendChild(yt)}
   var row=el('div'),ok=el('button','Hueco acertado','go'),no=el('button','Hueco fallado','go ghost'),fx=new Audio();
   var link=el('a','Apuntar en el marcador');link.hidden=true;
-  function res(v){audio.pause();fx.src=v?'acierto.mp3':'fallo.mp3';fx.play();link.hidden=false;link.href='marcador.html#'+(v?'acierto':'fallo')+(d.e?'&'+encodeURIComponent(d.e):'')}
+  function res(v){audio.pause();fx.src=v?'acierto.mp3':'fallo.mp3';var p=fx.play();if(p)p.catch(function(){});link.hidden=false;link.href='marcador.html#'+(v?'acierto':'fallo')+(d.e?'&'+encodeURIComponent(d.e):'')}
   ok.type=no.type='button';ok.onclick=function(){res(1)};no.onclick=function(){res(0)};
   row.appendChild(ok);row.appendChild(no);s.appendChild(row);s.appendChild(link);
   if(im)s.appendChild(credit);
@@ -174,6 +175,8 @@ function unknown(){
   btn.hidden=$('time').hidden=$('tim').hidden=true;
   $('cat').textContent=code?'No encuentro esta carta':'Escanea el QR de una carta';
   if(code){$('msg').textContent='Comprueba la conexión y recarga la página.';$('reload').hidden=false}
+  // Opened without a card: where everything else is.
+  else [['mistus/','Jugar con el móvil'],['marcador.html','Marcador'],['reglamento.pdf','Reglas']].forEach(function(x){var a=el('a',x[1],'lnk');a.href=x[0];$('msg').appendChild(a)});
 }
 $('reload').onclick=function(){location.replace('?'+code+'&'+Date.now())};
 function init(){
