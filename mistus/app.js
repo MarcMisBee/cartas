@@ -118,6 +118,7 @@ $('go').onclick=()=>{
 function first(){
   const N=cfg.names.map(nombre);
   $('firstInfo').textContent=cfg.deck==='qr'&&cfg.modo!=='experto'?'Dad una carta normal a cada equipo. Empieza quien tenga la más antigua.':'Elegid quién va primero.';
+  $('lose').hidden=!(S&&S.gana==null);
   $('firstList').textContent='';N.forEach((n,i)=>$('firstList').append(el('button',n,'',()=>begin(i))));
 }
 $('random').onclick=()=>begin(Math.floor(Math.random()*cfg.names.length));
@@ -140,7 +141,7 @@ function rows(box,E,active){
     r.append(d,b,el('strong',e.p));box.append(r)});
 }
 function years(line,gap,pick){
-  const b=el('div',null,'years');
+  const b=el('div',null,'years'+(line.length>4?' many':''));
   const hole=i=>{const h=press(el('button','+','',()=>pick(i)),gap===i);h.setAttribute('aria-label',i===0?'Antes de '+line[0].y:i===line.length?'Después de '+line[i-1].y:'Entre '+line[i-1].y+' y '+line[i].y);return h};
   if(pick)b.append(hole(0));
   line.forEach((c,i)=>{const s=el('span',c.y),k=CATS[c.c];s.style.background=k[1];s.style.color=k[2];b.append(s);if(pick)b.append(hole(i+1))});return b;
@@ -200,7 +201,7 @@ async function openCard(code,again){
 function hook(){
   try{
     const w=$('player').contentWindow,d=w.document,s=d.createElement('style');
-    s.textContent='#ask,#rev{display:none!important}main{padding-top:14px!important;padding-bottom:10px!important}h1{font-size:26px!important}#play{width:min(38vw,34vh,170px)!important}#msg{min-height:0!important;margin:2px 0!important}#time{font-size:28px!important}';
+    s.textContent='#ask,#rev{display:none!important}main{padding-top:14px!important;padding-bottom:10px!important}h1{font-size:26px!important}#play{width:min(38vw,34vh,170px)!important}#msg{min-height:0!important;margin:2px 0!important}#time{font-size:28px!important}@media(max-height:245px){main>small{display:none}}';
     d.head.append(s);
     const done=()=>{if(P&&P.stage==='listen'){P.stage='choose';panel()}};
     if(P&&P.auto){const me=P;let n=0;const t=setInterval(()=>{if(P!==me||me.seen||++n>80||!w.audio.paused)return clearInterval(t);if(!w.btn.disabled&&w.audio.getAttribute('src')){clearInterval(t);w.start()}},100)}
@@ -215,7 +216,8 @@ function countdown(){
 }
 const leftText=()=>P.left?`Quedan ${P.left} segundos`:'¡Tiempo!';
 $('cardBack').onclick=()=>{if(digital()){P=null;return show('turn')}S.card=null;save();P=null;camOn()};
-const others=(points)=>S.equipos.map((e,i)=>[e,i]).filter(([e,i])=>i!==P.equipo&&(!points||e.p>0));
+// Marc, 31 Dec: everybody can always bet, also with 0 points (nobody goes below 0).
+const others=()=>S.equipos.map((e,i)=>[e,i]).filter(([e,i])=>i!==P.equipo);
 function chips(title,list,val,pick){const w=el('div'),b=el('div',null,'chips');w.append(el('p',title));w.style.cssText='display:grid;gap:8px';list.forEach(([k,t])=>b.append(press(el('button',t,'',()=>pick(k)),Array.isArray(val)?val.includes(k):val===k)));w.append(b);return w}
 const canBet=()=>SIN_APUESTA.indexOf(P.esp)<0&&!S.doble&&S.modo!=='experto';
 
@@ -237,10 +239,9 @@ function panel(){
     if(ex){g.append(el('button','Año exacto','main',()=>{P.ano=true;finish(true)}),el('button','No punto','nop',()=>finish(false)))}
     else{
       const ok=el('button','Punto','main',()=>go('si')),no=el('button','No punto','nop',()=>go('no')),rob=el('button','Te han robado','rob wide',()=>go('robo'));
-      const can=!S.doble&&P.esp!=='Apuesta'&&P.esp!=='Doble o nada'&&(P.esp==='Robo'||others(true).length);
+      const can=!S.doble&&P.esp!=='Apuesta'&&P.esp!=='Doble o nada';
       g.append(ok,no);if(can)g.append(rob);
       b.append(g);
-      if(!can&&canBet()&&!others(true).length)b.append(el('p','Todavía no se puede apostar en contra: hace falta tener al menos 1 punto.','note'));
       return;
     }
     b.append(g);return;
@@ -251,8 +252,8 @@ function panel(){
   if(si){
     if(P.esp==='Intercambio')b.append(el('p','Ahora cambia una carta de tu línea por una de otro equipo.','note'));
   }
-  if(robo)b.append(chips(P.esp==='Robo'?'Suma 1 punto y se queda la carta.':E[P.equipo].p?'Se queda la carta y le quita 1 punto.':'Se queda la carta. '+name+' está a 0 y no pierde nada.',others(P.esp!=='Robo').map(([e,i])=>[i,e.n]),P.rival,i=>{P.rival=i;again()}));
-  else if(canBet()&&others(true).length)b.append(chips(si?'¿Alguien apostó en contra? Su punto pasa a '+name+'.':'¿Alguien apostó y también falló? Pierde 1 punto.',[[null,'Nadie']].concat(others(true).map(([e,i])=>[i,e.n])),P.rival,i=>{P.rival=i;again()}));
+  if(robo)b.append(chips(P.esp==='Robo'?'Suma 1 punto y se queda la carta.':E[P.equipo].p?'Se queda la carta y le quita 1 punto.':'Se queda la carta. '+name+' está a 0 y no pierde nada.',others().map(([e,i])=>[i,e.n]),P.rival,i=>{P.rival=i;again()}));
+  else if(canBet())b.append(chips(si?'¿Alguien apostó en contra? Su punto, si tiene, pasa a '+name+'.':'¿Alguien apostó y también falló? Pierde 1 punto, si tiene.',[[null,'Nadie']].concat(others().map(([e,i])=>[i,e.n])),P.rival,i=>{P.rival=i;again()}));
   if(FICHAS.includes(P.esp))b.append(chips('¿Quién gana 1 ficha?'+(P.esp==='El más rápido'?'':' Si hay empate, marcad a todos.'),E.map((e,i)=>[i,e.n]),P.gf,i=>{P.gf=P.gf.includes(i)?P.gf.filter(x=>x!==i):P.esp==='El más rápido'?[i]:P.gf.concat(i);again()}));
   const row=el('div',null,'three'),back=el('button','Atrás','',()=>{P.stage='choose';P.rival=null;P.gf=[];again()});
   if(P.esp==='Doble o nada'&&si&&!S.doble){
@@ -274,17 +275,20 @@ function movil(b){
   b.append(P.late?years(me.line):years(me.line,P.gap,i=>{P.gap=i;if(P.rgap===i)P.rgap=null;again()}));
   if(P.late&&P.gap==null)b.append(el('p','Se ha acabado el tiempo sin colocarla: cuenta como fallo.','note'));
   if(P.esp==='Robo'&&P.gap!=null)izquierda().forEach(i=>b.append(el('p',E[i].n+', ¿dónde la pondrías en la tuya?'),years(E[i].line,P.robos[i],k=>{P.robos[i]=P.robos[i]===k?null:k;again()})));
-  if(canBet()&&P.gap!=null&&others(true).length){
-    b.append(chips('¿Alguien apuesta 1 punto en contra?',[[null,'Nadie']].concat(others(true).map(([e,i])=>[i,e.n])),P.rival,i=>{P.rival=i;P.rgap=null;again()}));
+  if(canBet()&&P.gap!=null){
+    b.append(chips('¿Alguien apuesta 1 punto en contra?',[[null,'Nadie']].concat(others().map(([e,i])=>[i,e.n])),P.rival,i=>{P.rival=i;P.rgap=null;again()}));
     if(P.rival!=null){const w=years(me.line,P.rgap,i=>{P.rgap=i;again()});w.querySelectorAll('button')[P.gap].disabled=true;b.append(el('p',E[P.rival].n+', ¿en qué hueco va?'),w)}
   }
   const r=el('button','Revelar','main',reveal);r.disabled=P.gap==null&&!P.late||P.rival!=null&&P.rgap==null;
-  b.append(r,el('button','Cambiar esta carta por otra','back',async()=>{quiet();S.used.push(P.code);S.card=null;P=null;await next()}));
+  b.append(r,el('button','Cambiar esta carta por otra','back',async()=>{if(!P)return;quiet();S.used.push(P.code);S.card=null;P=null;await next()}));
 }
 function resultado(b){
   const E=S.equipos,me=E[P.equipo],again=()=>panel(),robo=P.stage==='robo';
   b.append(solution(),el('h2',P.hit?'Punto para '+me.n:robo?E[P.rival].n+' roba la carta a '+me.n:me.n+' no suma'));
-  if(P.rival!=null&&!robo)b.append(el('p',P.hit?`${E[P.rival].n} apostó en contra: su punto pasa a ${me.n}.`:`${E[P.rival].n} apostó y también falló: pierde 1 punto.`));
+  if(P.rival!=null){const n=E[P.rival].n,tiene=E[P.rival].p>0;b.append(el('p',
+    robo?(P.esp==='Robo'?`${n} suma 1 punto.`:me.p?`${n} acertó la apuesta: le quita 1 punto a ${me.n}.`:`${n} acertó la apuesta. ${me.n} está a 0 y no pierde nada.`):
+    !tiene?`${n} apostó sin puntos y no pierde nada.`:
+    P.hit?`${n} apostó en contra: su punto pasa a ${me.n}.${P.empate?' Su hueco también valía, por ser del mismo año, pero gana quien tiene el turno.':''}`:`${n} apostó y también falló: pierde 1 punto.`))}
   if(P.gf.length&&P.esp!=='El más rápido')b.append(el('p','El año más cercano: '+P.gf.map(i=>E[i].n).join(' y ')+'. Gana 1 ficha.'));
   if(P.esp==='El más rápido')b.append(chips('¿Quién dijo primero qué es? Gana 1 ficha.',[[-1,'Nadie']].concat(E.map((e,i)=>[i,e.n])),P.gf.length?P.gf[0]:-1,i=>{P.gf=i<0?[]:[i];again()}));
   if(P.esp==='Intercambio'&&P.hit){
@@ -298,18 +302,19 @@ function resultado(b){
   n.disabled=P.esp==='Intercambio'&&P.hit&&(P.swap[0]==null)!==(P.swap[1]==null);b.append(n);
 }
 // Marc, 29 Dec: a card in its place is 1 point, with nothing extra for the title or the year.
-// When there is nothing more to ask (no bets possible, no tokens), one tap is enough.
-function go(k){P.stage=k;P.rival=null;P.gf=[];sound(k==='si');quiet();
-  const ask=k==='robo'||(canBet()&&others(true).length)||FICHAS.includes(P.esp)||(k==='si'&&(P.esp==='Intercambio'||P.esp==='Doble o nada'&&!S.doble));
+// When there is nothing more to ask (no bets allowed, no tokens), one tap is enough.
+function go(k){if(!P)return;P.stage=k;P.rival=null;P.gf=[];sound(k==='si');quiet();
+  const ask=k==='robo'||canBet()||FICHAS.includes(P.esp)||(k==='si'&&(P.esp==='Intercambio'||P.esp==='Doble o nada'&&!S.doble));
   if(!ask)return finish(k==='si');
   panel();$('panel').scrollTop=0}
 function quiet(){try{$('player').contentWindow.audio.pause()}catch{}}
 function reveal(){
+  if(!P||P.seen)return;
   P.seen=true;P.stage='choose';quiet();
   if(digital()&&S.modo!=='experto'){
     const y=+P.ans.y,L=S.equipos[P.equipo].line;P.hit=fits(L,P.gap,y);
     if(!P.hit&&P.esp==='Robo'){const q=izquierda().find(i=>fits(S.equipos[i].line,P.robos[i],y));if(q!=null){P.rival=q;P.stage='robo'}}
-    else if(!P.hit&&P.rival!=null&&fits(L,P.rgap,y))P.stage='robo';
+    else if(P.rival!=null&&fits(L,P.rgap,y)){if(P.hit)P.empate=true;else P.stage='robo'}
     const D=Object.keys(P.ys).filter(i=>P.ys[i]).map(i=>[Math.abs(P.ys[i]-y),+i]),m=Math.min(...D.map(d=>d[0]));P.gf=D.filter(d=>d[0]===m).map(d=>d[1]);
     sound(P.hit);
   }
@@ -322,13 +327,16 @@ function solution(){
   d.append(t);if(digital()&&P.hit!=null)d.append(el('p',P.hit?'Hueco correcto.':'Hueco equivocado.'));return d;
 }
 // "Doble o nada": the first card waits, and both are scored together after the second.
-function risk(){snap();S.doble=1;if(digital())put1(S.equipos[P.equipo].line,{y:+P.ans.y,c:P.cat,d:1});S.used.push(P.code);S.card=null;S.texto='Primera carta acertada. Si aciertas la segunda, te llevas las dos.';save();P=null;if(digital())next();else show('turn')}
+function risk(){if(!P)return;snap();S.doble=1;if(digital())put1(S.equipos[P.equipo].line,{y:+P.ans.y,c:P.cat,d:1});S.used.push(P.code);S.card=null;S.texto='Primera carta acertada. Si aciertas la segunda, te llevas las dos.';save();P=null;if(digital())next();else show('turn')}
 function put1(L,c){L.push(c);L.sort((a,b)=>a.y-b.y)}
 function finish(hueco){
+  if(!P||digital()&&!P.ans)return;  // a quick second tap must not count twice
+  $('panel').textContent='';
   snap();
   const robo=P.stage==='robo',D=S.doble,j={equipo:P.equipo,especial:D?'Doble o nada':P.esp,hueco,que:false,ano:P.ano,rival:null,rivalAcierta:false,ladron:null,fichas:P.esp==='Apuesta'?P.fichas:0,segunda:null};
   if(D){j.hueco=true;j.segunda={hueco}}
   else if(robo&&P.esp==='Robo')j.ladron=P.rival;
+  // With cards of the same year two places can be right: the team in turn wins the card and the bet, as in the rules.
   else{j.rival=P.rival;j.rivalAcierta=robo}
   const r=jugada(S,j);
   S.equipos=r.equipos.map((e,i)=>({n:e.n,p:e.p,f:e.f+(P.gf.includes(i)?1:0),line:S.equipos[i].line}));

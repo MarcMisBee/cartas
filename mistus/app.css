@@ -81,3 +81,4 @@ a.btn:not([hidden]){text-decoration:none;margin-bottom:14px;display:grid;place-i
 .ys{display:grid;grid-template-columns:repeat(auto-fill,minmax(130px,1fr));gap:10px}.ys label{font-size:15px;display:grid;gap:4px;overflow-wrap:anywhere}
 .years button:disabled{opacity:.25}
 #catBox .note{margin:6px 0 10px}#cats button[aria-pressed=false]{color:var(--dim);border-style:dashed;text-decoration:line-through}
+.many span,.many button{min-height:44px;padding:6px 8px;font-size:16px}.many button{min-width:44px}
