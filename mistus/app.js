@@ -202,7 +202,8 @@ async function openCard(code,again){
 // Listens to the clue page, so the point buttons appear when the clue ends. If that page changes, "Apuntar ya" still works.
 function hook(){
   try{
-    const w=$('player').contentWindow,d=w.document,s=d.createElement('style');
+    const w=$('player').contentWindow;if(!w.audio||!w.btn)return;  // the frame is still empty; onload comes again
+    const d=w.document,s=d.createElement('style');
     s.textContent='#ask,#rev{display:none!important}main{padding-top:14px!important;padding-bottom:10px!important}h1{font-size:26px!important}#play{width:min(38vw,34vh,170px)!important}#msg{min-height:0!important;margin:2px 0!important}#time{font-size:28px!important}@media(max-height:245px){main>small{display:none}}';
     d.head.append(s);
     const done=()=>{if(P&&P.stage==='listen'){P.stage='choose';panel()}};
@@ -325,7 +326,10 @@ function solution(){
   const a=P.ans,d=el('div',null,'ans'),t=el('div');let im=a.m;try{im=im||$('player').contentWindow.cover}catch{}
   t.append(el('strong',a.y),el('b',a.s),a.x||'');
   if(im){const g=el('img');g.alt='';g.referrerPolicy='no-referrer';g.onerror=()=>{g.remove();d.className='ans'};g.src=im;d.className='ans pic';d.append(g)}
-  d.append(t);if(digital()&&P.hit!=null)d.append(el('p',P.hit?'Hueco correcto.':'Hueco equivocado.'));return d;
+  d.append(t);
+  // Marc, 31 Dec: adverts link to the real one.
+  if(P.cat==='AN'){const l=el('a','Ver el anuncio en YouTube','yt');l.href='https://www.youtube.com/results?search_query='+encodeURIComponent('anuncio '+a.s+' '+a.x+' '+a.y);l.target='_blank';l.rel='noopener noreferrer';d.append(l)}
+  if(digital()&&P.hit!=null)d.append(el('p',P.hit?'Hueco correcto.':'Hueco equivocado.'));return d;
 }
 // "Doble o nada": the first card waits, and both are scored together after the second.
 function risk(){if(!P)return;snap();S.doble=1;if(digital())put1(S.equipos[P.equipo].line,{y:+P.ans.y,c:P.cat,d:1});S.used.push(P.code);S.card=null;S.texto='Primera carta acertada. Si aciertas la segunda, te llevas las dos.';save();P=null;if(digital())next();else show('turn')}
