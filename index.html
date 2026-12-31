@@ -27,7 +27,7 @@ button:disabled{opacity:.55;cursor:default}
 #rev .y{font-size:clamp(72px,24vw,120px);line-height:1;font-weight:800;margin:0 0 8px}
 #rev h2{font-size:clamp(24px,7vw,34px);line-height:1.15;margin:0 0 4px}
 #rev p{font-size:18px;line-height:1.45;margin:0 0 14px}
-#rev a{color:inherit;font-weight:700;font-size:18px;display:inline-block;padding:12px}
+#rev a{color:inherit;font-weight:700;font-size:18px;display:inline-block;padding:12px}#rev a[hidden]{display:none}
 #rev small{display:block;margin-top:14px}
 #time{font-size:clamp(30px,9vw,46px);font-weight:600;font-variant-numeric:tabular-nums;margin:0}
 #msg{margin:8px 0 0;min-height:3em;font-size:18px;line-height:1.5}
@@ -43,7 +43,7 @@ small{font-size:14px}
 <small><button id="tim" type="button" class="txt"></button><br><span id="credit"></span></small>
 </main>
 <section id="rev" hidden aria-live="polite"></section>
-<script src="cartas.js?v=b6359046"></script>
+<script src="cartas.js?v=dccdd863"></script>
 <script>
 // Each QR opens this page with a card code: ?k7wq
 var CATS={MI:['Música internacional','#2f6fed','#fff'],ME:['Música en español','#d62f2f','#fff'],BS:['Bandas sonoras','#ffd23f','#1b1722'],PE:['Películas','#1b8a4b','#fff'],HH:['Hechos históricos','#6b7280','#fff'],IN:['Inventos y cultura pop','#ff8a1f','#1b1722'],DE:['Deportes','#14b8b8','#1b1722'],SE:['Series de televisión','#7b3fb5','#fff'],AN:['Anuncios de televisión','#f06ba8','#1b1722'],VI:['Virales de internet','#a6d62b','#1b1722'],TE:['Tecnología','#1b1722','#fff'],MC:['Música en catalán','#8b5a2b','#fff']};
@@ -160,6 +160,8 @@ function reveal(d){
   if(im){var g=el('img');g.alt='';g.referrerPolicy='no-referrer';g.onerror=function(){g.remove();credit.remove()};g.src=im;s.appendChild(g)}
   s.appendChild(el('p',d.y,'y'));s.appendChild(el('h2',d.s));s.appendChild(el('p',d.x));
   if(d.f)s.appendChild(el('p',d.f));
+  // Adverts: the clue is the song or a recreation, so the answer links to the real advert (Marc, 31 Dec).
+  if(card&&card.c==='AN'){var yt=el('a','Ver el anuncio en YouTube');yt.href='https://www.youtube.com/results?search_query='+encodeURIComponent('anuncio '+d.s+' '+d.x+' '+d.y);yt.target='_blank';yt.rel='noopener';s.appendChild(el('p')).appendChild(yt)}
   var row=el('div'),ok=el('button','Hueco acertado','go'),no=el('button','Hueco fallado','go ghost'),fx=new Audio();
   var link=el('a','Apuntar en el marcador');link.hidden=true;
   function res(v){audio.pause();fx.src=v?'acierto.mp3':'fallo.mp3';fx.play();link.hidden=false;link.href='marcador.html#'+(v?'acierto':'fallo')+(d.e?'&'+encodeURIComponent(d.e):'')}
