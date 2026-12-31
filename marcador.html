@@ -85,7 +85,7 @@ function form(){
   $('sec').hidden=!(e==='Doble o nada'&&J.hueco);
   $('lad').hidden=!(e==='Robo'&&J.hueco===false);fill($('ls'),[['','Nadie']].concat(E.map(function(x,i){return[i,x.n]}).filter(function(x){return x[0]!==t})),J.ladron==null?'':J.ladron);
   $('riv').hidden=ex||SIN_APUESTA.indexOf(e)>=0;
-  fill($('rs'),[['','Nadie']].concat(E.map(function(x,i){return[i,x.n]}).filter(function(x){return x[0]!==t&&E[x[0]].p>0})),J.rival==null?'':J.rival);
+  fill($('rs'),[['','Nadie']].concat(E.map(function(x,i){return[i,x.n]}).filter(function(x){return x[0]!==t})),J.rival==null?'':J.rival);
   $('rok').hidden=J.rival==null||J.hueco!==false;
   $('ok').disabled=!ex&&(J.hueco==null||(!$('riv').hidden&&!$('rok').hidden&&J.rivalAcierta==null));
 }

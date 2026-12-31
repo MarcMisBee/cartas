@@ -21,11 +21,13 @@ function jugada(s,j){
     if(j.especial==='Apuesta'&&j.fichas){
       var f=Math.min(j.fichas,3,t.f);t.f+=j.hueco?f:-f;if(f)m.push(t.n+(j.hueco?' gana ':' pierde ')+f+(f>1?' fichas':' ficha'));
     }
-    if(j.rival!=null&&j.rival!==j.equipo&&SIN_APUESTA.indexOf(j.especial)<0&&E[j.rival].p>0){
-      var r=E[j.rival];
-      if(j.hueco){pts(r,-1);pts(t,1)}
+    // Marc, 31 Dec: any team may bet against, also one at 0. Nobody goes below 0, so that one has nothing to lose.
+    if(j.rival!=null&&j.rival!==j.equipo&&SIN_APUESTA.indexOf(j.especial)<0){
+      var r=E[j.rival],nada=r.n+' apostó sin puntos y no pierde nada';
+      if(j.hueco){if(r.p>0){pts(r,-1);pts(t,1)}else m.push(nada)}
       else if(j.rivalAcierta){if(t.p>0){pts(t,-1);pts(r,1)}else m.push(r.n+' roba la carta')}
-      else pts(r,-1);
+      else if(r.p>0)pts(r,-1);
+      else m.push(nada);
     }
     if(!m.length)m.push(t.n+' no suma');
   }
