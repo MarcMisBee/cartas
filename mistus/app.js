@@ -1,7 +1,7 @@
 // Mistu's quizz: runs a whole game from one phone. The clue plays in ../index.html (the page the printed QRs open),
 // and the points come from ../juego.js, so both stay the same as with the normal camera.
 const NOMBRE='Mistu’s quizz',KEY='mistus-partida',CFG='mistus-equipos';
-const CATS={MI:['Música internacional','#2f6fed','#fff'],ME:['Música en español','#d62f2f','#fff'],BS:['Bandas sonoras','#ffd23f','#1b1722'],PE:['Películas','#1b8a4b','#fff'],HH:['Hechos históricos','#6b7280','#fff'],IN:['Inventos y cultura pop','#ff8a1f','#1b1722'],DE:['Deportes','#14b8b8','#1b1722'],SE:['Series de televisión','#7b3fb5','#fff'],AN:['Anuncios de televisión','#f06ba8','#1b1722'],VI:['Virales de internet','#a6d62b','#1b1722'],TE:['Tecnología','#1b1722','#fff']};
+const CATS={MI:['Música internacional','#2f6fed','#fff'],ME:['Música en español','#d62f2f','#fff'],MC:['Música en catalán','#8b5a2b','#fff'],BS:['Bandas sonoras','#ffd23f','#1b1722'],PE:['Películas','#1b8a4b','#fff'],HH:['Hechos históricos','#6b7280','#fff'],IN:['Inventos y cultura pop','#ff8a1f','#1b1722'],DE:['Deportes','#14b8b8','#1b1722'],SE:['Series de televisión','#7b3fb5','#fff'],AN:['Anuncios de televisión','#f06ba8','#1b1722'],VI:['Virales de internet','#a6d62b','#1b1722'],TE:['Tecnología','#1b1722','#fff']};
 const TEAMC=['#ffd23f','#14b8b8','#f06ba8','#a6d62b','#ff8a1f','#6f9cff','#ff6b6b','#c79bf2'];
 const REGLA={
   'Rivalidad':'Elige un rival. Los dos escribís un año antes de colocarla, y el más cercano gana 1 ficha.',
@@ -96,17 +96,18 @@ function setup(){
   const esp=cfg.deck==='app'&&cfg.modo!=='experto';$('espBox').hidden=!esp;
   seg($('esps'),[[true,'Con especiales'],[false,'Sin especiales']],cfg.esp!==false,k=>{cfg.esp=k;setup()});
   // Marc, 30 Dec: each game is played with the categories the group chooses. The phone remembers them.
-  $('catBox').hidden=cfg.deck!=='app';$('cats').textContent='';const on=elegidas();
-  Object.keys(CATS).forEach(k=>{const b=press(el('button',CATS[k][0],'',()=>{cfg.cats=on.includes(k)?on.filter(x=>x!==k):on.concat(k);setup()}),on.includes(k));if(on.includes(k)){b.style.background=b.style.borderColor=CATS[k][1];b.style.color=CATS[k][2]}$('cats').append(b)});
+  $('catBox').hidden=cfg.deck!=='app';$('cats').textContent='';const on=elegidas(),total=Object.keys(CATS).length;
+  Object.keys(CATS).forEach(k=>{const b=press(el('button',CATS[k][0],'',()=>{cfg.cats=on.includes(k)?on.filter(x=>x!==k):on.concat(k);cfg.known=Object.keys(CATS);setup()}),on.includes(k));if(on.includes(k)){b.style.background=b.style.borderColor=CATS[k][1];b.style.color=CATS[k][2]}$('cats').append(b)});
   const n=Object.keys(CARTAS).filter(c=>on.includes(CARTAS[c].c)).length;
-  $('catInfo').textContent=!on.length?'Elige al menos una categoría.':on.length===11?`Todas: ${n} cartas. Toca las que no queráis para quitarlas.`:`${on.length} de 11 categorías, ${n} cartas.`;
-  $('allCats').hidden=on.length===11;
+  $('catInfo').textContent=!on.length?'Elige al menos una categoría.':on.length===total?`Todas: ${n} cartas. Toca las que no queráis para quitarlas.`:`${on.length} de ${total} categorías, ${n} cartas.`;
+  $('allCats').hidden=on.length===total;
   seg($('modes'),Object.keys(MODOS).map(k=>[k,MODOS[k].n]),cfg.modo,k=>{cfg.modo=k;setup()});
   const m=MODOS[cfg.modo].meta;
   $('modeInfo').textContent=cfg.modo==='experto'?`Solo cuenta clavar el año exacto. Gana quien llega a ${m} con 2 de ventaja.`:`Cada carta bien colocada vale 1 punto. Gana quien llega a ${m} con 2 de ventaja.`;
   $('setupErr').textContent='';
 }
-const elegidas=()=>cfg.cats||Object.keys(CATS);
+// A category added after the group made its choice starts switched on.
+const elegidas=()=>{if(!cfg.cats)return Object.keys(CATS);const known=cfg.known||Object.keys(CATS).filter(k=>k!=='MC');return cfg.cats.concat(Object.keys(CATS).filter(k=>!known.includes(k)&&!cfg.cats.includes(k)))};
 $('allCats').onclick=()=>{cfg.cats=null;setup()};
 $('add').onclick=()=>{cfg.names.push(['','']);setup();const L=$('names').querySelectorAll('.team');L[L.length-1].querySelector('input').focus()};
 $('go').onclick=()=>{
