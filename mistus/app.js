@@ -34,6 +34,7 @@ let lock=null;async function awake(){try{if(S&&!lock&&document.visibilityState==
 // ganador() in ../juego.js: the target is not enough, the winner needs 2 points more than anyone else.
 const alargue=()=>S.gana==null&&Math.max(...S.equipos.map(e=>e.p))>=S.meta;
 const digital=()=>S.deck==='app';
+const num0=n=>String(n).replace('-','−');
 const conFichas=()=>S.modo!=='experto'&&(!digital()||!!S.esp);
 const snap=()=>{H.push(JSON.parse(JSON.stringify(S)))};
 function undo(){if(!H.length)return;S=H.pop();save();P=null;show('turn');toast('Jugada deshecha.')}
@@ -139,7 +140,7 @@ async function begin(t){
 function rows(box,E,active){
   box.textContent='';E.forEach(e=>{const i=S.equipos.indexOf(e),r=el('div',null,'row'),d=el('i',null,'dot'),b=el('b',e.n);d.style.background=TEAMC[i];
     const extra=[];if(i===active)extra.push('Juega ahora');if(conFichas())extra.push(e.f+(e.f===1?' ficha':' fichas'));if(extra.length)b.append(el('small',extra.join(', ')));
-    r.append(d,b,el('strong',e.p));box.append(r)});
+    r.append(d,b,el('strong',num0(e.p)));box.append(r)});
 }
 function years(line,gap,pick){
   const b=el('div',null,'years'+(line.length>4?' many':''));
@@ -217,14 +218,14 @@ function countdown(){
 }
 const leftText=()=>P.left?`Quedan ${P.left} segundos`:'¡Tiempo!';
 $('cardBack').onclick=()=>{if(digital()){P=null;return show('turn')}S.card=null;save();P=null;camOn()};
-// Marc, 31 Dec: everybody can always bet, also with 0 points (nobody goes below 0).
+// Marc, 31 Dec: everybody can always bet, also with 0 points. A lost bet always costs 1 point, so points can go below 0.
 const others=()=>S.equipos.map((e,i)=>[e,i]).filter(([e,i])=>i!==P.equipo);
 function chips(title,list,val,pick){const w=el('div'),b=el('div',null,'chips');w.append(el('p',title));w.style.cssText='display:grid;gap:8px';list.forEach(([k,t])=>b.append(press(el('button',t,'',()=>pick(k)),Array.isArray(val)?val.includes(k):val===k)));w.append(b);return w}
 const canBet=()=>SIN_APUESTA.indexOf(P.esp)<0&&!S.doble&&S.modo!=='experto';
 
 function panel(){
   const b=$('panel'),ex=S.modo==='experto',E=S.equipos,name=E[P.equipo].n;b.textContent='';$('cardWho').textContent=name;$('cardBack').textContent=digital()?'Marcador':'Otra carta';
-  $('score').textContent='';E.forEach((e,i)=>{const s=el('span',e.n+' ',i===P.equipo?'on':'');s.append(el('b',e.p));$('score').append(s)});
+  $('score').textContent='';E.forEach((e,i)=>{const s=el('span',e.n+' ',i===P.equipo?'on':'');s.append(el('b',num0(e.p)));$('score').append(s)});
   const listen=P.stage==='listen',again=()=>panel();
   if(P.esp&&!(P.seen&&digital())&&(listen||P.stage==='choose')){
     const d=el('div',null,'esp');d.append(el('b',P.esp),el('br'),REGLA[P.esp]||'Leed su regla en la carta.');if(P.left!=null&&!P.seen){const c=el('p',leftText(),'left');c.id='left';d.append(c)}b.append(d);
@@ -253,8 +254,8 @@ function panel(){
   if(si){
     if(P.esp==='Intercambio')b.append(el('p','Ahora cambia una carta de tu línea por una de otro equipo.','note'));
   }
-  if(robo)b.append(chips(P.esp==='Robo'?'Suma 1 punto y se queda la carta.':E[P.equipo].p?'Se queda la carta y le quita 1 punto.':'Se queda la carta. '+name+' está a 0 y no pierde nada.',others().map(([e,i])=>[i,e.n]),P.rival,i=>{P.rival=i;again()}));
-  else if(canBet())b.append(chips(si?'¿Alguien apostó en contra? Su punto, si tiene, pasa a '+name+'.':'¿Alguien apostó y también falló? Pierde 1 punto, si tiene.',[[null,'Nadie']].concat(others().map(([e,i])=>[i,e.n])),P.rival,i=>{P.rival=i;again()}));
+  if(robo)b.append(chips(P.esp==='Robo'?'Suma 1 punto y se queda la carta.':'Se queda la carta y le quita 1 punto.',others().map(([e,i])=>[i,e.n]),P.rival,i=>{P.rival=i;again()}));
+  else if(canBet())b.append(chips(si?'¿Alguien apostó en contra? Pierde 1 punto, que pasa a '+name+'.':'¿Alguien apostó y también falló? Pierde 1 punto.',[[null,'Nadie']].concat(others().map(([e,i])=>[i,e.n])),P.rival,i=>{P.rival=i;again()}));
   if(FICHAS.includes(P.esp))b.append(chips('¿Quién gana 1 ficha?'+(P.esp==='El más rápido'?'':' Si hay empate, marcad a todos.'),E.map((e,i)=>[i,e.n]),P.gf,i=>{P.gf=P.gf.includes(i)?P.gf.filter(x=>x!==i):P.esp==='El más rápido'?[i]:P.gf.concat(i);again()}));
   const row=el('div',null,'three'),back=el('button','Atrás','',()=>{P.stage='choose';P.rival=null;P.gf=[];again()});
   if(P.esp==='Doble o nada'&&si&&!S.doble){
@@ -286,10 +287,9 @@ function movil(b){
 function resultado(b){
   const E=S.equipos,me=E[P.equipo],again=()=>panel(),robo=P.stage==='robo';
   b.append(solution(),el('h2',P.hit?'Punto para '+me.n:robo?E[P.rival].n+' roba la carta a '+me.n:me.n+' no suma'));
-  if(P.rival!=null){const n=E[P.rival].n,tiene=E[P.rival].p>0;b.append(el('p',
-    robo?(P.esp==='Robo'?`${n} suma 1 punto.`:me.p?`${n} acertó la apuesta: le quita 1 punto a ${me.n}.`:`${n} acertó la apuesta. ${me.n} está a 0 y no pierde nada.`):
-    !tiene?`${n} apostó sin puntos y no pierde nada.`:
-    P.hit?`${n} apostó en contra: su punto pasa a ${me.n}.${P.empate?' Su hueco también valía, por ser del mismo año, pero gana quien tiene el turno.':''}`:`${n} apostó y también falló: pierde 1 punto.`))}
+  if(P.rival!=null){const n=E[P.rival].n;b.append(el('p',
+    robo?(P.esp==='Robo'?`${n} suma 1 punto.`:`${n} acertó la apuesta: le quita 1 punto a ${me.n}.`):
+    P.hit?`${n} apostó en contra: pierde 1 punto, que pasa a ${me.n}.${P.empate?' Su hueco también valía, por ser del mismo año, pero gana quien tiene el turno.':''}`:`${n} apostó y también falló: pierde 1 punto.`))}
   if(P.gf.length&&P.esp!=='El más rápido')b.append(el('p','El año más cercano: '+P.gf.map(i=>E[i].n).join(' y ')+'. Gana 1 ficha.'));
   if(P.esp==='El más rápido')b.append(chips('¿Quién dijo primero qué es? Gana 1 ficha.',[[-1,'Nadie']].concat(E.map((e,i)=>[i,e.n])),P.gf.length?P.gf[0]:-1,i=>{P.gf=i<0?[]:[i];again()}));
   if(P.esp==='Intercambio'&&P.hit){
@@ -407,7 +407,7 @@ function edit(){
     const w=el('div',null,'fix'),x=el('input');x.value=e.n;x.maxLength=40;x.setAttribute('aria-label','Nombre de '+e.n);x.onchange=()=>{const n=x.value.trim();if(n){e.n=n;save()}else x.value=e.n};w.append(x);
     [['p','Puntos']].concat(conFichas()?[['f','Fichas']]:[]).forEach(([k,t])=>{
       const r=el('div',null,'step');r.append(el('span',t));
-      const b=d=>{const q=el('button',d<0?'−':'+','',()=>{if(e[k]+d<0)return;snap();S.equipos[i][k]+=d;S.texto='Puntos corregidos a mano.';S.gana=ganador(S.equipos,S.meta);save();num.textContent=S.equipos[i][k]});q.setAttribute('aria-label',(d<0?'Quitar 1 de ':'Dar 1 de ')+t.toLowerCase()+' a '+e.n);return q},num=el('b',e[k]);
+      const b=d=>{const q=el('button',d<0?'−':'+','',()=>{if(k==='f'&&e.f+d<0)return;snap();S.equipos[i][k]+=d;S.texto='Puntos corregidos a mano.';S.gana=ganador(S.equipos,S.meta);save();num.textContent=num0(S.equipos[i][k])});q.setAttribute('aria-label',(d<0?'Quitar 1 de ':'Dar 1 de ')+t.toLowerCase()+' a '+e.n);return q},num=el('b',num0(e[k]));
       num.setAttribute('aria-live','polite');r.append(b(-1),num,b(1));w.append(r)});
     L.append(w)});
   $('log').textContent='';S.log.forEach(t=>$('log').append(el('li',t)));$('log').parentNode.hidden=!S.log.length;
@@ -415,7 +415,7 @@ function edit(){
 const rank=()=>[...S.equipos].sort((a,b)=>b.p-a.p);
 function end(){$('winner').textContent=S.equipos[S.gana].n;rows($('rank'),rank(),-1);$('undoEnd').hidden=!H.length}
 $('again').onclick=()=>show('first');
-$('shareEnd').onclick=()=>share('Gana '+S.equipos[S.gana].n+'. '+rank().map(e=>e.n+' '+e.p).join(', ')+'.');
+$('shareEnd').onclick=()=>share('Gana '+S.equipos[S.gana].n+'. '+rank().map(e=>e.n+' '+num0(e.p)).join(', ')+'.');
 
 if('serviceWorker' in navigator)navigator.serviceWorker.register('../sw.js').catch(()=>{});
 show('home');
