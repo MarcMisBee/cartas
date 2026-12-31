@@ -98,7 +98,7 @@ details{border:2px solid var(--line);border-radius:10px;padding:0 14px;margin-bo
 <li><b>Modo experto:</b> solo cuenta clavar el año exacto. Se juega solo con cartas normales, sin fichas, sin línea temporal y sin apuestas en contra. Di el año antes de girar la carta: si es exacto, sumas 1 punto; si no, nada. Gana el primero que llega a 5 con 2 de ventaja.</li>
 </ul>
 </details><details id="regla"><summary>Cómo preparar el mazo: 4 normales por 1 especial</summary>
-<p>El mazo de cada partida lleva <b>4 cartas normales por cada especial</b>, o sea, un 20 % de especiales. Las 636 cartas se conservan: las que no entran quedan en la reserva para otras partidas.</p>
+<p>El mazo de cada partida lleva <b>4 cartas normales por cada especial</b>, o sea, un 20 % de especiales. Las 684 cartas se conservan: las que no entran quedan en la reserva para otras partidas.</p>
 <ol>
 <li>Separa las especiales, que son las que llevan una regla escrita debajo del QR. Ordénalas por tipo.</li>
 <li>Para un mazo de 100 cartas, coge 80 normales al azar, mezclando categorías, y estas 20 especiales: 3 de Rivalidad, 3 de El más rápido, 3 de Todos juegan, 2 de Contrarreloj, 2 de A ciegas, 2 de Apuesta, 2 de Regalo envenenado, 1 de Doble o nada, 1 de Robo y 1 de Intercambio.</li>
@@ -111,7 +111,7 @@ details{border:2px solid var(--line);border-radius:10px;padding:0 14px;margin-bo
 <div id="bar" hidden><span id="now" role="status"></span><span id="n"></span><button id="copy" type="button">Copiar lo marcado</button></div>
 <script>
 // The card list is encrypted: its key travels only in the link, after the #, and is never sent to the server.
-var CATS={MI:['Música internacional','#2f6fed','#fff'],ME:['Música en español','#d62f2f','#fff'],BS:['Bandas sonoras','#ffd23f','#1b1722'],PE:['Películas','#1b8a4b','#fff'],HH:['Hechos históricos','#6b7280','#fff'],IN:['Inventos y cultura pop','#ff8a1f','#1b1722'],DE:['Deportes','#14b8b8','#1b1722'],SE:['Series de televisión','#7b3fb5','#fff'],AN:['Anuncios de televisión','#f06ba8','#1b1722'],VI:['Virales de internet','#a6d62b','#1b1722'],TE:['Tecnología','#1b1722','#fff']};
+var CATS={MI:['Música internacional','#2f6fed','#fff'],ME:['Música en español','#d62f2f','#fff'],BS:['Bandas sonoras','#ffd23f','#1b1722'],PE:['Películas','#1b8a4b','#fff'],HH:['Hechos históricos','#6b7280','#fff'],IN:['Inventos y cultura pop','#ff8a1f','#1b1722'],DE:['Deportes','#14b8b8','#1b1722'],SE:['Series de televisión','#7b3fb5','#fff'],AN:['Anuncios de televisión','#f06ba8','#1b1722'],VI:['Virales de internet','#a6d62b','#1b1722'],TE:['Tecnología','#1b1722','#fff'],MC:['Música en catalán','#8b5a2b','#fff']};
 var PLAY='M7 3v18l14-9z',PAUSE='M6 4h4v16H6zM14 4h4v16h-4z';
 var $=function(i){return document.getElementById(i)},D=[],cat='MI',cur=null,turn=0;
 var audio=new Audio(),SILENCE='data:audio/wav;base64,UklGRiQAAABXQVZFZm10IBAAAAABAAEAQB8AAEAfAAABAAgAZGF0YQAAAAA=';
@@ -207,13 +207,16 @@ function next(){
   var L=shown(),i=L.indexOf(cur);
   if(i>=0&&L[i+1]){play(L[i+1]);var li=$('out').querySelector('.on');if(li)li.scrollIntoView({block:'center'})}
 }
-audio.onplay=audio.onpause=function(){if(real())redraw(cur)};
+// The line at the foot follows the player: playing, paused or finished. It used to say "Suena" after the audio had ended.
+var over=0;
+audio.onplay=function(){if(real()){redraw(cur);say('Suena '+cur.s)}};
+audio.onpause=function(){if(real()){redraw(cur);if(!audio.ended){say((over?'Ha terminado: ':'En pausa: ')+cur.s);over=0}}};
 audio.ontimeupdate=function(){
   if(!real())return;
   if(audio.currentTime>3&&!isHeard(cur)){heard[cur.k]=ver(cur);keep();redraw(cur);count()}
-  if(cur.l&&audio.currentTime>=cur.l&&!audio.paused){audio.pause();audio.currentTime=0;next()}
+  if(cur.l&&audio.currentTime>=cur.l&&!audio.paused){over=1;audio.pause();audio.currentTime=0;next()}
 };
-audio.onended=function(){if(real()){redraw(cur);next()}};
+audio.onended=function(){if(real()){redraw(cur);say('Ha terminado: '+cur.s);next()}};
 audio.onerror=function(){if(real())say('No se ha podido cargar '+cur.s+'. Prueba otra vez y, si sigue igual, márcala.')};
 $('out').onclick=function(e){
   var b=e.target.closest('button');if(!b)return;

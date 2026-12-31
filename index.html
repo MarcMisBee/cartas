@@ -43,12 +43,12 @@ small{font-size:14px}
 <small><button id="tim" type="button" class="txt"></button><br><span id="credit"></span></small>
 </main>
 <section id="rev" hidden aria-live="polite"></section>
-<script src="cartas.js?v=6dd5b44e"></script>
+<script src="cartas.js?v=b6359046"></script>
 <script>
 // Each QR opens this page with a card code: ?k7wq
-var CATS={MI:['Música internacional','#2f6fed','#fff'],ME:['Música en español','#d62f2f','#fff'],BS:['Bandas sonoras','#ffd23f','#1b1722'],PE:['Películas','#1b8a4b','#fff'],HH:['Hechos históricos','#6b7280','#fff'],IN:['Inventos y cultura pop','#ff8a1f','#1b1722'],DE:['Deportes','#14b8b8','#1b1722'],SE:['Series de televisión','#7b3fb5','#fff'],AN:['Anuncios de televisión','#f06ba8','#1b1722'],VI:['Virales de internet','#a6d62b','#1b1722'],TE:['Tecnología','#1b1722','#fff']};
+var CATS={MI:['Música internacional','#2f6fed','#fff'],ME:['Música en español','#d62f2f','#fff'],BS:['Bandas sonoras','#ffd23f','#1b1722'],PE:['Películas','#1b8a4b','#fff'],HH:['Hechos históricos','#6b7280','#fff'],IN:['Inventos y cultura pop','#ff8a1f','#1b1722'],DE:['Deportes','#14b8b8','#1b1722'],SE:['Series de televisión','#7b3fb5','#fff'],AN:['Anuncios de televisión','#f06ba8','#1b1722'],VI:['Virales de internet','#a6d62b','#1b1722'],TE:['Tecnología','#1b1722','#fff'],MC:['Música en catalán','#8b5a2b','#fff']};
 // Which year the card asks for, shown under the category: a song can be older than the film, the advert or the viral video it plays in.
-var ASK={MI:'¿De qué año es la canción?',ME:'¿De qué año es la canción?',BS:'¿De qué año es la película, serie o juego?',PE:'¿De qué año es la película?',HH:'¿En qué año pasó?',IN:'¿En qué año fue?',DE:'¿En qué año pasó?',SE:'¿En qué año se estrenó la serie?',AN:'¿De qué año es el anuncio?',VI:'¿En qué año se hizo viral?',TE:'¿En qué año fue?'};
+var ASK={MI:'¿De qué año es la canción?',ME:'¿De qué año es la canción?',BS:'¿De qué año es la película, serie o juego?',PE:'¿De qué año es la película?',HH:'¿En qué año pasó?',IN:'¿En qué año fue?',DE:'¿En qué año pasó?',SE:'¿En qué año se estrenó?',AN:'¿De qué año es el anuncio?',VI:'¿En qué año se hizo viral?',TE:'¿En qué año fue?',MC:'¿De qué año es la canción?'};
 var PLAY='M7 3v18l14-9z',PAUSE='M6 4h4v16H6zM14 4h4v16h-4z';
 var $=function(id){return document.getElementById(id)};
 var code=location.search.slice(1,5).toLowerCase(),card=CARTAS[code];
@@ -176,7 +176,7 @@ function unknown(){
 $('reload').onclick=function(){location.replace('?'+code+'&'+Date.now())};
 function init(){
 var c=CATS[card.c];$('cat').textContent=c[0];
-  if(ASK[card.c]){var q=document.createElement('small');q.textContent=ASK[card.c];$('cat').appendChild(q)}
+  if(ASK[card.c]){var q=document.createElement('small');q.textContent=card.q?'¿En qué año se estrenó aquí?':ASK[card.c];$('cat').appendChild(q)}
   document.body.style.setProperty('--bg',c[1]);document.body.style.setProperty('--ink',c[2]);
   limit=card.l||0;gain=card.g||1;from=card.i||0;show();
   if('mediaSession' in navigator&&window.MediaMetadata)navigator.mediaSession.metadata=new MediaMetadata({title:'Carta',artist:c[0]});
