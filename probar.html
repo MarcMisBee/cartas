@@ -134,7 +134,7 @@ function shown(){
 }
 function row(r){
   var c=CATS[r.c],on=r===cur,play=on&&!audio.paused;
-  var d=kind(r);d=d==='Canción'||d==='Grabación real'?d:'Voz: '+d;
+  var d=kind(r);d=r.d||d==='Grabación real'?d:'Voz: '+d;
   return '<li data-k="'+r.k+'"'+(on?' class="on"':'')+'><button class="p" type="button" style="background:'+c[1]+';color:'+c[2]+'" aria-label="'+(play?'Parar ':'Escuchar ')+esc(r.s)+'"><svg viewBox="0 0 24 24" fill="currentColor"><path d="'+(play?PAUSE:PLAY)+'"/></svg></button><div><b>'+r.y+' · '+esc(r.s)+'</b><small>'+esc(r.x)+'</small><small>'+(isHeard(r)?'✓ Escuchada · ':r.k in heard?'Ha cambiado desde que la escuchaste · ':'')+'N.º '+r.n+' · '+d+(r.l?' · solo 10 segundos':'')+'</small></div><button class="m" type="button" aria-pressed="'+bad.has(r.k)+'">Mal</button>'+(on&&r.p?'<p>'+esc(r.p)+'</p>':'')+'</li>';
 }
 function count(){
