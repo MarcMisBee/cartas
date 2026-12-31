@@ -11,7 +11,7 @@ function valor(c){return c.hueco?1:0}
 // j: {equipo, especial, hueco, ano, rival, rivalAcierta, ladron, fichas, segunda:{hueco}}
 function jugada(s,j){
   var E=s.equipos.map(function(e){return{n:e.n,p:e.p,f:e.f}}),t=E[j.equipo],m=[];
-  function pts(e,d){var a=e.p;e.p=Math.max(0,e.p+d);if(e.p!==a)m.push(e.n+(e.p>a?' suma ':' pierde ')+Math.abs(e.p-a))}
+  function pts(e,d){var a=e.p;e.p+=d;if(e.p!==a)m.push(e.n+(e.p>a?' suma ':' pierde ')+Math.abs(e.p-a)+(e.p<0?' y queda en \u2212'+(-e.p):''))}
   if(s.modo==='experto'){if(j.ano)pts(t,1);else m.push(t.n+' no suma')}
   else{
     var v=valor(j);
@@ -21,13 +21,12 @@ function jugada(s,j){
     if(j.especial==='Apuesta'&&j.fichas){
       var f=Math.min(j.fichas,3,t.f);t.f+=j.hueco?f:-f;if(f)m.push(t.n+(j.hueco?' gana ':' pierde ')+f+(f>1?' fichas':' ficha'));
     }
-    // Marc, 31 Dec: any team may bet against, also one at 0. Nobody goes below 0, so that one has nothing to lose.
+    // Marc, 31 Dec: any team may bet against, also one at 0, and no bet is free: the loser of the bet goes down 1 point even below 0.
     if(j.rival!=null&&j.rival!==j.equipo&&SIN_APUESTA.indexOf(j.especial)<0){
-      var r=E[j.rival],nada=r.n+' apostó sin puntos y no pierde nada';
-      if(j.hueco){if(r.p>0){pts(r,-1);pts(t,1)}else m.push(nada)}
-      else if(j.rivalAcierta){if(t.p>0){pts(t,-1);pts(r,1)}else m.push(r.n+' roba la carta')}
-      else if(r.p>0)pts(r,-1);
-      else m.push(nada);
+      var r=E[j.rival];
+      if(j.hueco){pts(r,-1);pts(t,1)}
+      else if(j.rivalAcierta){pts(t,-1);pts(r,1)}
+      else pts(r,-1);
     }
     if(!m.length)m.push(t.n+' no suma');
   }
